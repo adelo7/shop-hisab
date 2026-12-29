@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Asaan Shop Hisab — Offline Mobile Shop App</title>
+  <title>Shop Hisab — Mobile Shop App</title>
   <meta name="description" content="100% offline mobile shop entry and history app for Zong, Jazz, Ufone, Telenor packages, easyload, and cash transactions." />
   <meta name="theme-color" content="#0f766e" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -306,6 +306,28 @@
     .link-btn { background: none; border: none; color: var(--link); font-size: 12px; font-weight: 500; padding: 0; }
     .link-btn:hover { text-decoration: underline; }
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .bal-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 760px) { .bal-grid { grid-template-columns: repeat(4, 1fr); } }
+    .bal-card {
+      padding: 12px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg); display: flex; flex-direction: column; gap: 8px;
+    }
+    .bal-card.low { border-color: var(--warning); background: var(--warning-bg); }
+    .bal-val { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+    .drawer-line {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 7px 0; border-bottom: 1px dashed var(--border); font-size: 13px;
+    }
+    .drawer-line:last-child { border-bottom: none; }
+    .drawer-total {
+      padding: 10px 12px; border-radius: 10px; background: var(--surface-2);
+      display: flex; justify-content: space-between; align-items: center; font-weight: 700;
+    }
+    .stmt-scroll { max-height: 50vh; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding-right: 2px; }
+    .switch-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 10px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); font-size: 12.5px;
+    }
   </style>
 </head>
 <body>
@@ -320,7 +342,7 @@
           </svg>
         </div>
         <div style="min-width:0;">
-          <h1 id="shop-title" class="truncate">Asaan Shop Hisab</h1>
+          <h1 id="shop-title" class="truncate">Shop Hisab</h1>
           <p class="truncate">Packages, Easyload &amp; Cash Transactions — Offline Ready</p>
         </div>
       </div>
@@ -366,8 +388,10 @@
     <nav class="tabs" role="tablist">
       <button type="button" class="tab-btn active" data-tab="entry">+ Nayi Entry</button>
       <button type="button" class="tab-btn" data-tab="history">History <span id="nav-history-badge" class="pill-count tabular">0</span></button>
-      <button type="button" class="tab-btn" data-tab="packages">Packages List</button>
-      <button type="button" class="tab-btn" data-tab="reports">Hisab &amp; Reports</button>
+      <button type="button" class="tab-btn" data-tab="galla">Galla &amp; SIM</button>
+      <button type="button" class="tab-btn" data-tab="khata">Khata <span id="nav-khata-badge" class="pill-count tabular">0</span></button>
+      <button type="button" class="tab-btn" data-tab="packages">Packages</button>
+      <button type="button" class="tab-btn" data-tab="reports">Reports</button>
     </nav>
 
     <!-- ENTRY -->
@@ -573,6 +597,96 @@
       <div id="history-list" class="stack"></div>
     </section>
 
+    <!-- GALLA & SIM BALANCES -->
+    <section id="panel-galla" class="tab-panel stack hidden">
+      <!-- Daily Cash Drawer -->
+      <div class="card stack">
+        <div class="row-between" style="flex-wrap:wrap;">
+          <div>
+            <h2 style="margin:0; font-size:16px;">Rozana Galla (Cash Drawer)</h2>
+            <p class="text-muted" style="margin:2px 0 0; font-size:12px;">Subah ka opening cash aur raat ka closing hisab — naqad entries khud calculate hongi.</p>
+          </div>
+          <input id="drawer-date" class="input" style="width:auto;" type="date" aria-label="Cash drawer date" />
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="drawer-opening">Subah ka Opening Cash (Rs.)</label>
+            <div style="display:flex; gap:6px;">
+              <input id="drawer-opening" class="input tabular" type="number" min="0" step="1" placeholder="e.g. 20000" />
+              <button type="button" id="btn-copy-prev-closing" class="btn btn-secondary btn-sm" style="white-space:nowrap;" title="Kal ka closing cash opening mein bharein">Kal ka Closing</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="drawer-actual">Raat ka Actual Closing Cash / Ginti (Rs.)</label>
+            <input id="drawer-actual" class="input tabular" type="number" min="0" step="1" placeholder="Galla ginti likhein..." />
+          </div>
+        </div>
+
+        <div id="drawer-breakdown" class="card" style="padding:12px 14px; background:var(--bg); box-shadow:none;"></div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="drawer-note">Galla Note (Optional)</label>
+            <input id="drawer-note" class="input" type="text" placeholder="e.g. Ghar le kar gaya / change rakha" />
+          </div>
+          <div style="display:flex; align-items:flex-end; gap:8px;">
+            <button type="button" id="btn-save-drawer" class="btn btn-primary" style="flex:1;">Galla Save Karein</button>
+            <button type="button" id="btn-copy-drawer" class="btn btn-secondary">Copy (WhatsApp)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Retailer SIM & Wallet Balances -->
+      <div class="card stack">
+        <div class="row-between" style="flex-wrap:wrap;">
+          <div>
+            <h2 style="margin:0; font-size:16px;">Retailer SIM &amp; Wallet Balance</h2>
+            <p class="text-muted" id="bal-auto-status" style="margin:2px 0 0; font-size:12px;">Har entry par balance khud update hota hai (Settings se on/off kar sakte hain).</p>
+          </div>
+          <span id="bal-total-pill" class="tag tabular" style="font-weight:700;">Total Stock: Rs. 0</span>
+        </div>
+        <div id="balances-grid" class="bal-grid"></div>
+      </div>
+
+      <div class="card stack">
+        <div class="row-between">
+          <h3 style="margin:0; font-size:14.5px;">Balance Refill / Stock History</h3>
+          <button type="button" id="btn-clear-bal-logs" class="link-btn">History Saaf Karein</button>
+        </div>
+        <div id="balance-logs-list" class="stack" style="--gap:6px;"></div>
+      </div>
+    </section>
+
+    <!-- CUSTOMER KHATA -->
+    <section id="panel-khata" class="tab-panel stack hidden">
+      <div class="kpi-grid" style="grid-template-columns:repeat(3, 1fr);">
+        <div class="kpi">
+          <div class="kpi-top"><span>Total Customers</span></div>
+          <div id="khata-kpi-customers" class="kpi-val tabular">0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-top"><span>Udhar Wale</span></div>
+          <div id="khata-kpi-debtors" class="kpi-val tabular text-warning">0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-top"><span>Kul Baqi Udhar</span></div>
+          <div id="khata-kpi-total" class="kpi-val tabular text-warning">Rs. 0</div>
+        </div>
+      </div>
+
+      <div class="card stack">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <input id="khata-search" class="input" style="flex:1; min-width:180px;" type="search" placeholder="Customer naam ya mobile number search karein..." />
+          <div class="chips">
+            <button type="button" class="chip khata-filter-btn active" data-kfilter="all">Sab Customers</button>
+            <button type="button" class="chip khata-filter-btn" data-kfilter="udhar">Sirf Udhar Baqi</button>
+          </div>
+        </div>
+        <div id="khata-list" class="stack"></div>
+      </div>
+    </section>
+
     <!-- PACKAGES -->
     <section id="panel-packages" class="tab-panel stack hidden">
       <div class="card row-between" style="flex-wrap:wrap;">
@@ -708,20 +822,94 @@
   </div>
 
   <div id="modal-settings" class="modal-backdrop hidden">
-    <div class="modal" style="max-width:360px;">
+    <div class="modal" style="max-width:380px;">
       <div class="modal-head">
         <h3>Shop Settings</h3>
         <button type="button" class="close-btn" data-close="modal-settings">&times;</button>
       </div>
       <form id="settings-form" class="stack">
-        <div class="field"><label for="set-shop-name">Dukan ka Naam</label><input id="set-shop-name" class="input" required /></div>
-        <div class="field"><label for="set-load-pct">Default Easyload Commission (%)</label><input id="set-load-pct" class="input tabular" type="number" min="0" max="20" step="0.1" /></div>
-        <div class="field"><label for="set-cash-fee">Cash Fee per Rs. 1,000 (Rs.)</label><input id="set-cash-fee" class="input tabular" type="number" min="0" max="200" step="1" /></div>
+        <div class="grid-2-fixed">
+          <div class="field"><label for="set-load-pct">Easyload Comm. (%)</label><input id="set-load-pct" class="input tabular" type="number" min="0" max="20" step="0.1" /></div>
+          <div class="field"><label for="set-cash-fee">Cash Fee / 1000</label><input id="set-cash-fee" class="input tabular" type="number" min="0" max="200" step="1" /></div>
+        </div>
+        <div class="field"><label for="set-low-bal">Low SIM Balance Alert (Rs.)</label><input id="set-low-bal" class="input tabular" type="number" min="0" step="100" /></div>
+        <label class="switch-row" for="set-auto-bal" style="cursor:pointer;">
+          <span>Entry par SIM/Wallet balance khud update ho</span>
+          <input id="set-auto-bal" type="checkbox" style="width:18px; height:18px; accent-color:var(--primary);" />
+        </label>
         <div style="display:flex; gap:8px;">
           <button type="submit" class="btn btn-primary" style="flex:1;">Save</button>
           <button type="button" class="btn btn-secondary" data-close="modal-settings">Cancel</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL: SIM / Wallet Balance Refill or Set -->
+  <div id="modal-balance" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:380px;">
+      <div class="modal-head">
+        <h3 id="modal-bal-title">Balance Update</h3>
+        <button type="button" class="close-btn" data-close="modal-balance">&times;</button>
+      </div>
+      <form id="balance-form" class="stack">
+        <input type="hidden" id="bal-target-key" />
+        <div class="text-muted" style="font-size:12.5px;">Mojooda Balance: <strong id="bal-current-display" class="tabular" style="color:var(--text);">Rs. 0</strong></div>
+        <div class="grid-3">
+          <button type="button" class="btn bal-mode-btn btn-primary" data-bmode="add">+ Stock Add</button>
+          <button type="button" class="btn bal-mode-btn" data-bmode="sub">− Minus</button>
+          <button type="button" class="btn bal-mode-btn" data-bmode="set">= Exact Set</button>
+        </div>
+        <div class="field">
+          <label for="bal-amount" id="bal-amount-label">Kitna Load / Balance Add Karna Hai (Rs.) *</label>
+          <input id="bal-amount" class="input tabular" style="font-size:16px; font-weight:700;" type="number" min="0" step="1" required placeholder="e.g. 10000" />
+        </div>
+        <div class="field">
+          <label for="bal-note">Note (Optional)</label>
+          <input id="bal-note" class="input" type="text" placeholder="e.g. Franchise se load liya" />
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="submit" class="btn btn-primary" style="flex:1;">Balance Save</button>
+          <button type="button" class="btn btn-secondary" data-close="modal-balance">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Customer Khata Statement -->
+  <div id="modal-khata" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:500px;">
+      <div class="modal-head">
+        <div style="min-width:0;">
+          <h3 id="khata-modal-name" class="truncate">Customer Khata</h3>
+          <div id="khata-modal-phone" class="mono text-muted" style="font-size:12px;"></div>
+        </div>
+        <button type="button" class="close-btn" data-close="modal-khata">&times;</button>
+      </div>
+      <div class="stack">
+        <div class="grid-3" style="text-align:center;">
+          <div style="padding:8px; border-radius:10px; background:var(--bg); border:1px solid var(--border);">
+            <div class="text-muted" style="font-size:11px;">Total Kaam</div>
+            <div id="khata-st-total" class="tabular" style="font-weight:700; font-size:13.5px;">Rs. 0</div>
+          </div>
+          <div style="padding:8px; border-radius:10px; background:var(--bg); border:1px solid var(--border);">
+            <div class="text-muted" style="font-size:11px;">Ada (Paid)</div>
+            <div id="khata-st-paid" class="tabular text-success" style="font-weight:700; font-size:13.5px;">Rs. 0</div>
+          </div>
+          <div style="padding:8px; border-radius:10px; background:var(--warning-bg); border:1px solid var(--warning);">
+            <div class="text-warning" style="font-size:11px; font-weight:600;">Baqi Udhar</div>
+            <div id="khata-st-due" class="tabular text-warning" style="font-weight:700; font-size:13.5px;">Rs. 0</div>
+          </div>
+        </div>
+
+        <div id="khata-st-list" class="stmt-scroll"></div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <button type="button" id="btn-khata-settle-all" class="btn btn-primary btn-sm" style="flex:1;">✓ Tamam Udhar Paid</button>
+          <button type="button" id="btn-khata-whatsapp" class="btn btn-secondary btn-sm" style="flex:1;">📲 WhatsApp Statement</button>
+          <button type="button" id="btn-khata-new-entry" class="btn btn-secondary btn-sm">+ Entry</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -863,13 +1051,42 @@
         ];
       }
 
+      const BALANCE_ACCOUNTS = [
+        { key: 'Zong', label: 'Zong SIM', type: 'sim' },
+        { key: 'Jazz', label: 'Jazz SIM', type: 'sim' },
+        { key: 'Ufone', label: 'Ufone SIM', type: 'sim' },
+        { key: 'Telenor', label: 'Telenor SIM', type: 'sim' },
+        { key: 'JazzCash', label: 'JazzCash', type: 'wallet' },
+        { key: 'EasyPaisa', label: 'EasyPaisa', type: 'wallet' },
+        { key: 'Bank Transfer', label: 'Bank / Other', type: 'wallet' }
+      ];
+      const defaultBalances = () => ({ Zong: 0, Jazz: 0, Ufone: 0, Telenor: 0, JazzCash: 0, EasyPaisa: 0, 'Bank Transfer': 0 });
+
       const defaultState = () => ({
-        settings: { shopName: 'Asaan Mobile Shop', easyloadPct: 2.5, cashFeePer1000: 15 },
+        settings: { shopName: 'Shop Hisab', easyloadPct: 2.5, cashFeePer1000: 15, autoUpdateBalance: true, lowBalanceAlert: 2000 },
         nextSerial: 109,
         packages: DEFAULT_PACKAGES.slice(),
         entries: createSampleEntries(),
+        drawers: {},
+        balances: defaultBalances(),
+        balanceLogs: [],
         hasSample: true
       });
+
+      function ensureStateDefaults(s) {
+        if (!s.settings) s.settings = {};
+        s.settings.shopName = 'Shop Hisab';
+        if (s.settings.easyloadPct == null) s.settings.easyloadPct = 2.5;
+        if (s.settings.cashFeePer1000 == null) s.settings.cashFeePer1000 = 15;
+        if (s.settings.autoUpdateBalance == null) s.settings.autoUpdateBalance = true;
+        if (s.settings.lowBalanceAlert == null) s.settings.lowBalanceAlert = 2000;
+        if (!s.nextSerial) s.nextSerial = (s.entries.reduce((m, e) => Math.max(m, e.serial || 0), 100)) + 1;
+        if (!s.drawers || typeof s.drawers !== 'object') s.drawers = {};
+        if (!s.balances || typeof s.balances !== 'object') s.balances = defaultBalances();
+        BALANCE_ACCOUNTS.forEach(a => { if (typeof s.balances[a.key] !== 'number') s.balances[a.key] = Number(s.balances[a.key]) || 0; });
+        if (!Array.isArray(s.balanceLogs)) s.balanceLogs = [];
+        return s;
+      }
 
       let state;
       try {
@@ -880,9 +1097,26 @@
         }
       } catch (e) {}
       if (!state) state = defaultState();
+      ensureStateDefaults(state);
       const saveState = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} };
 
-      const ui = { activeTab: 'entry', service: 'package', network: 'Zong', entryCatFilter: 'all', cashType: 'Cash Send', status: 'Paid', pkgFilterNet: 'all', undoSnapshot: null };
+      const ui = { activeTab: 'entry', service: 'package', network: 'Zong', entryCatFilter: 'all', cashType: 'Cash Send', status: 'Paid', pkgFilterNet: 'all', khataFilter: 'all', khataPhone: null, balMode: 'add', undoSnapshot: null };
+
+      function getBalanceEffect(entry) {
+        if (!entry) return null;
+        const amt = Number(entry.amount) || 0;
+        if (entry.service === 'package' || entry.service === 'easyload') {
+          if (state.balances && entry.network in state.balances) return { key: entry.network, delta: -amt };
+          return null;
+        }
+        if (entry.service === 'cash') {
+          const key = (entry.network in state.balances) ? entry.network : 'Bank Transfer';
+          // Withdraw puts digital money INTO our wallet (+), Send/Deposit/Bill takes digital money OUT (-)
+          const delta = entry.category === 'Cash Withdraw' ? amt : -amt;
+          return { key, delta };
+        }
+        return null;
+      }
 
       let toastTimer = null;
       function showToast(msg, allowUndo) {
@@ -897,8 +1131,9 @@
         if (!ui.undoSnapshot) return;
         state.entries = ui.undoSnapshot.entries;
         state.nextSerial = ui.undoSnapshot.nextSerial;
+        if (ui.undoSnapshot.balances) state.balances = ui.undoSnapshot.balances;
         ui.undoSnapshot = null;
-        saveState(); renderAll(); showToast('Entry wapis aa gayi!', false);
+        saveState(); renderAll(); showToast('Tabdeeli undo ho gayi!', false);
       });
 
       function updateClock() {
@@ -913,6 +1148,8 @@
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'panel-' + tab));
         if (tab === 'history') renderHistory();
+        if (tab === 'galla') renderGallaAndBalances();
+        if (tab === 'khata') renderKhata();
         if (tab === 'packages') renderPackagesManager();
         if (tab === 'reports') renderReports();
       }
@@ -1038,14 +1275,22 @@
         const entry = {
           id: 'e_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           serial: state.nextSerial++, service: ui.service, network, category, title, phone, customer, amount, profit,
-          status: ui.status, tid: ui.service === 'cash' ? tid : '', note, date: toLocalDateStr(now), createdAt: now.toISOString()
+          status: ui.status, tid: ui.service === 'cash' ? tid : '', note, date: toLocalDateStr(now), createdAt: now.toISOString(),
+          balApplied: false
         };
+        if (state.settings.autoUpdateBalance) {
+          const eff = getBalanceEffect(entry);
+          if (eff) {
+            state.balances[eff.key] = Math.round((Number(state.balances[eff.key]) || 0) + eff.delta);
+            entry.balApplied = true;
+          }
+        }
         state.entries.push(entry); saveState(); resetEntryForm(); renderAll();
         showToast(`#${entry.serial} save ho gayi! (${formatPKR(entry.amount)})`, false);
       });
 
       function renderKPIs() {
-        document.getElementById('shop-title').textContent = state.settings.shopName || 'Asaan Shop Hisab';
+        document.getElementById('shop-title').textContent = 'Shop Hisab';
         document.getElementById('sample-banner').classList.toggle('hidden', !state.hasSample);
         const today = getTodayStr();
         const list = state.entries.filter(e => e.date === today);
@@ -1066,6 +1311,8 @@
         document.getElementById('kpi-udhar').textContent = formatPKR(udhar.reduce((s, e) => s + (Number(e.amount) || 0), 0));
         document.getElementById('kpi-udhar-count').textContent = udhar.length + ' pending';
         document.getElementById('nav-history-badge').textContent = state.entries.length;
+        const debtorKeys = new Set(udhar.map(e => (e.phone || '').replace(/\D/g, '') || e.customer));
+        document.getElementById('nav-khata-badge').textContent = debtorKeys.size;
       }
 
       function entryCardHTML(e, compact) {
@@ -1161,7 +1408,13 @@
           const udharCnt = dayItems.filter(e => e.status === 'Udhar').length;
           const udharNote = udharCnt ? `\n(Khabardar: Is mein ${udharCnt} pending Udhar ${udharCnt === 1 ? 'entry' : 'entries'} bhi hain!)` : '';
           if (!confirm(`${formatDisplayDate(targetDate)} ki tamam ${dayItems.length} entries delete karein?${udharNote}`)) return;
-          ui.undoSnapshot = { entries: state.entries.slice(), nextSerial: state.nextSerial };
+          ui.undoSnapshot = { entries: state.entries.slice(), nextSerial: state.nextSerial, balances: Object.assign({}, state.balances) };
+          dayItems.forEach(item => {
+            if (item.balApplied) {
+              const eff = getBalanceEffect(item);
+              if (eff) state.balances[eff.key] = Math.round((Number(state.balances[eff.key]) || 0) - eff.delta);
+            }
+          });
           state.entries = state.entries.filter(e => e.date !== targetDate);
           saveState(); renderAll();
           showToast(`${formatDisplayDate(targetDate)} ki ${dayItems.length} entries delete ho gayi.`, true);
@@ -1171,7 +1424,14 @@
           if (!entry) return;
           const act = btn.dataset.action;
           if (act === 'mark-paid') { entry.status = 'Paid'; saveState(); renderAll(); showToast(`#${entry.serial} Paid mark ho gayi!`, false); }
-          else if (act === 'delete') { ui.undoSnapshot = { entries: state.entries.slice(), nextSerial: state.nextSerial }; state.entries = state.entries.filter(x => x.id !== entry.id); saveState(); renderAll(); showToast(`#${entry.serial} delete ho gayi.`, true); }
+          else if (act === 'delete') {
+            ui.undoSnapshot = { entries: state.entries.slice(), nextSerial: state.nextSerial, balances: Object.assign({}, state.balances) };
+            if (entry.balApplied) {
+              const eff = getBalanceEffect(entry);
+              if (eff) state.balances[eff.key] = Math.round((Number(state.balances[eff.key]) || 0) - eff.delta);
+            }
+            state.entries = state.entries.filter(x => x.id !== entry.id); saveState(); renderAll(); showToast(`#${entry.serial} delete ho gayi.`, true);
+          }
           else if (act === 'edit') openEditEntryModal(entry);
           else if (act === 'receipt') openReceiptModal(entry);
           else if (act === 'repeat') {
@@ -1344,7 +1604,7 @@
 
       function openReceiptModal(entry) {
         document.getElementById('receipt-text').textContent = [
-          `*${state.settings.shopName}*`, `Receipt #${entry.serial}`, `Date: ${formatDisplayDate(entry.date)} (${formatTime12(entry.createdAt)})`,
+          `*${'Shop Hisab'}*`, `Receipt #${entry.serial}`, `Date: ${formatDisplayDate(entry.date)} (${formatTime12(entry.createdAt)})`,
           `-------------------------`, `Service: ${entry.service === 'package' ? 'Package (' + entry.category + ')' : entry.service === 'easyload' ? 'Easyload' : entry.category}`,
           `Network: ${entry.network}`, `Details: ${entry.title}`, `Number: ${entry.phone}`,
           entry.customer ? `Customer: ${entry.customer}` : null, entry.tid ? `TID: ${entry.tid}` : null,
@@ -1360,17 +1620,378 @@
       });
 
       document.getElementById('btn-open-settings').addEventListener('click', () => {
-        document.getElementById('set-shop-name').value = state.settings.shopName || 'Asaan Mobile Shop';
         document.getElementById('set-load-pct').value = state.settings.easyloadPct;
         document.getElementById('set-cash-fee').value = state.settings.cashFeePer1000;
+        document.getElementById('set-low-bal').value = state.settings.lowBalanceAlert;
+        document.getElementById('set-auto-bal').checked = !!state.settings.autoUpdateBalance;
         openModal('modal-settings');
       });
       document.getElementById('settings-form').addEventListener('submit', e => {
         e.preventDefault();
-        state.settings.shopName = document.getElementById('set-shop-name').value.trim() || 'Asaan Mobile Shop';
         state.settings.easyloadPct = Math.max(0, Number(document.getElementById('set-load-pct').value) || 0);
         state.settings.cashFeePer1000 = Math.max(0, Number(document.getElementById('set-cash-fee').value) || 0);
-        saveState(); closeModal('modal-settings'); renderKPIs(); showToast('Settings save ho gayi!', false);
+        state.settings.lowBalanceAlert = Math.max(0, Number(document.getElementById('set-low-bal').value) || 0);
+        state.settings.autoUpdateBalance = document.getElementById('set-auto-bal').checked;
+        saveState(); closeModal('modal-settings'); renderAll(); showToast('Settings save ho gayi!', false);
+      });
+
+      // === GALLA (DAILY OPENING / CLOSING CASH DRAWER) ===
+      const drawerDateInput = document.getElementById('drawer-date');
+      drawerDateInput.value = getTodayStr();
+
+      function computeDrawerStats(dateStr) {
+        const rec = state.drawers[dateStr] || { openingCash: 0, actualClosingCash: null, note: '' };
+        const dayEntries = state.entries.filter(e => e.date === dateStr);
+        let paidPkgLoad = 0, cashSendIn = 0, cashWithdrawOut = 0, onlineTotal = 0, udharTotal = 0, profitTotal = 0;
+        dayEntries.forEach(e => {
+          const amt = Number(e.amount) || 0;
+          profitTotal += Number(e.profit) || 0;
+          if (e.status === 'Udhar') { udharTotal += amt; return; }
+          if (e.status === 'Online') { onlineTotal += amt; return; }
+          // Paid (physical cash drawer impact)
+          if (e.service === 'cash') {
+            if (e.category === 'Cash Withdraw') cashWithdrawOut += amt;
+            else cashSendIn += amt;
+          } else {
+            paidPkgLoad += amt;
+          }
+        });
+        const opening = Number(rec.openingCash) || 0;
+        const expected = opening + paidPkgLoad + cashSendIn - cashWithdrawOut;
+        const actual = rec.actualClosingCash === null || rec.actualClosingCash === '' || rec.actualClosingCash == null ? null : Number(rec.actualClosingCash);
+        return { dateStr, rec, opening, paidPkgLoad, cashSendIn, cashWithdrawOut, onlineTotal, udharTotal, profitTotal, expected, actual, count: dayEntries.length };
+      }
+
+      function renderDrawerBreakdownOnly() {
+        const dateStr = drawerDateInput.value || getTodayStr();
+        const st = computeDrawerStats(dateStr);
+        const openVal = document.getElementById('drawer-opening').value;
+        const actVal = document.getElementById('drawer-actual').value;
+        const opening = openVal === '' ? st.opening : Math.max(0, Number(openVal) || 0);
+        const expected = opening + st.paidPkgLoad + st.cashSendIn - st.cashWithdrawOut;
+        const actual = actVal === '' ? null : Number(actVal);
+        const diff = actual === null ? null : actual - expected;
+
+        let diffHtml = `<span class="text-muted">Upar ginti likhein</span>`;
+        if (diff !== null) {
+          if (diff === 0) diffHtml = `<strong class="text-success">Barabar ✓ (Rs. 0)</strong>`;
+          else if (diff > 0) diffHtml = `<strong class="text-success">+${formatPKR(diff)} Zyada</strong>`;
+          else diffHtml = `<strong class="text-danger">−${formatPKR(Math.abs(diff))} Kam (Short)</strong>`;
+        }
+        document.getElementById('drawer-breakdown').innerHTML = `
+          <div class="drawer-line"><span>Subah Opening Cash</span><strong class="tabular">${formatPKR(opening)}</strong></div>
+          <div class="drawer-line"><span>+ Naqad Paid (Packages &amp; Load)</span><strong class="tabular text-success">+${formatPKR(st.paidPkgLoad)}</strong></div>
+          <div class="drawer-line"><span>+ Cash Send / Deposit / Bill (In)</span><strong class="tabular text-success">+${formatPKR(st.cashSendIn)}</strong></div>
+          <div class="drawer-line"><span>− Cash Withdraw (Galla se Diya)</span><strong class="tabular text-danger">−${formatPKR(st.cashWithdrawOut)}</strong></div>
+          <div class="drawer-line text-muted" style="font-size:12px;"><span>Alag (Galla mein nahi): Online ${formatPKR(st.onlineTotal)} • Udhar ${formatPKR(st.udharTotal)}</span><span class="tabular">Munafa: ${formatPKR(st.profitTotal)}</span></div>
+          <div class="drawer-total" style="margin-top:8px;"><span>Hona Chahiye (Expected Closing)</span><span class="tabular">${formatPKR(expected)}</span></div>
+          <div class="drawer-line" style="border:none; padding-top:8px; font-size:13px;"><span>Farq (Actual − Expected)</span><span class="tabular">${diffHtml}</span></div>
+        `;
+      }
+
+      function renderGallaAndBalances() {
+        const dateStr = drawerDateInput.value || getTodayStr();
+        const rec = state.drawers[dateStr] || { openingCash: '', actualClosingCash: '', note: '' };
+        document.getElementById('drawer-opening').value = rec.openingCash === '' || rec.openingCash == null ? '' : rec.openingCash;
+        document.getElementById('drawer-actual').value = rec.actualClosingCash === '' || rec.actualClosingCash == null ? '' : rec.actualClosingCash;
+        document.getElementById('drawer-note').value = rec.note || '';
+        renderDrawerBreakdownOnly();
+
+        // SIM & Wallet balances
+        document.getElementById('bal-auto-status').textContent = state.settings.autoUpdateBalance
+          ? 'Auto Update ON — har entry par SIM/Wallet balance khud update hota hai.'
+          : 'Auto Update OFF — Sirf manual update (Settings se ON karein).';
+        const lowLimit = Number(state.settings.lowBalanceAlert) || 0;
+        let totalStock = 0;
+        const grid = document.getElementById('balances-grid');
+        grid.innerHTML = BALANCE_ACCOUNTS.map(a => {
+          const val = Number(state.balances[a.key]) || 0;
+          totalStock += val;
+          const isLow = lowLimit > 0 && val > 0 && val < lowLimit;
+          return `<div class="bal-card ${isLow ? 'low' : ''}">
+            <div class="row-between">
+              <span class="net-badge ${netClass(a.key)}">${esc(a.label)}</span>
+              ${isLow ? '<span class="tag tag-udhar" style="font-size:10.5px;">Low</span>' : ''}
+            </div>
+            <div class="bal-val tabular ${val < 0 ? 'text-danger' : ''}">${formatPKR(val)}</div>
+            <button type="button" class="btn btn-secondary btn-sm bal-edit-btn" data-key="${esc(a.key)}" style="width:100%;">+ Load / Update</button>
+          </div>`;
+        }).join('');
+        document.getElementById('bal-total-pill').textContent = 'Total Stock: ' + formatPKR(totalStock);
+        grid.querySelectorAll('.bal-edit-btn').forEach(b => b.addEventListener('click', () => openBalanceModal(b.dataset.key)));
+
+        // Balance refill logs
+        const logsEl = document.getElementById('balance-logs-list');
+        const logs = state.balanceLogs.slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 12);
+        logsEl.innerHTML = logs.length ? logs.map(l => `
+          <div class="entry-item" style="flex-direction:row; align-items:center; justify-content:space-between; padding:8px 10px;">
+            <div style="min-width:0;">
+              <div style="font-size:12.5px; font-weight:600;"><span class="net-badge ${netClass(l.key)}">${esc(l.key)}</span> ${esc(l.mode === 'add' ? 'Stock Added' : l.mode === 'sub' ? 'Minus' : 'Exact Set')} ${l.note ? '• ' + esc(l.note) : ''}</div>
+              <div class="text-muted" style="font-size:11.5px;">${esc(formatDisplayDate(l.date))} • ${formatTime12(l.createdAt)}</div>
+            </div>
+            <div class="tabular" style="text-align:right; flex-shrink:0;">
+              <div style="font-weight:700; font-size:13px;" class="${l.mode === 'add' ? 'text-success' : l.mode === 'sub' ? 'text-danger' : ''}">${l.mode === 'add' ? '+' : l.mode === 'sub' ? '−' : '='}${formatPKR(l.amount)}</div>
+              <div class="text-muted" style="font-size:11px;">Bal: ${formatPKR(l.after)}</div>
+            </div>
+          </div>`).join('') : `<div class="text-muted" style="font-size:12.5px;">Abhi koi refill history nahi. Kisi SIM/Wallet par "+ Load / Update" click kar ke shuru karein.</div>`;
+      }
+
+      drawerDateInput.addEventListener('change', renderGallaAndBalances);
+      document.getElementById('drawer-opening').addEventListener('input', renderDrawerBreakdownOnly);
+      document.getElementById('drawer-actual').addEventListener('input', renderDrawerBreakdownOnly);
+
+      document.getElementById('btn-copy-prev-closing').addEventListener('click', () => {
+        const cur = drawerDateInput.value || getTodayStr();
+        const parts = cur.split('-').map(Number);
+        const prev = new Date(parts[0], parts[1] - 1, parts[2] - 1);
+        const prevStr = toLocalDateStr(prev);
+        const prevRec = state.drawers[prevStr];
+        if (!prevRec) { showToast('Kal ka Galla record nahi mila.', false); return; }
+        const prevStats = computeDrawerStats(prevStr);
+        const val = prevStats.actual !== null ? prevStats.actual : prevStats.expected;
+        document.getElementById('drawer-opening').value = Math.max(0, Math.round(val));
+        renderDrawerBreakdownOnly();
+        showToast(`Kal ka closing (${formatPKR(val)}) opening mein aa gaya!`, false);
+      });
+
+      document.getElementById('btn-save-drawer').addEventListener('click', () => {
+        const dateStr = drawerDateInput.value || getTodayStr();
+        const opRaw = document.getElementById('drawer-opening').value;
+        const acRaw = document.getElementById('drawer-actual').value;
+        state.drawers[dateStr] = {
+          openingCash: opRaw === '' ? 0 : Math.max(0, Math.round(Number(opRaw) || 0)),
+          actualClosingCash: acRaw === '' ? null : Math.max(0, Math.round(Number(acRaw) || 0)),
+          note: document.getElementById('drawer-note').value.trim(),
+          updatedAt: new Date().toISOString()
+        };
+        saveState(); renderDrawerBreakdownOnly();
+        showToast(`${formatDisplayDate(dateStr)} ka Galla save ho gaya!`, false);
+      });
+
+      document.getElementById('btn-copy-drawer').addEventListener('click', () => {
+        const dateStr = drawerDateInput.value || getTodayStr();
+        const st = computeDrawerStats(dateStr);
+        const opVal = document.getElementById('drawer-opening').value;
+        const acVal = document.getElementById('drawer-actual').value;
+        const opening = opVal === '' ? st.opening : Math.max(0, Number(opVal) || 0);
+        const expected = opening + st.paidPkgLoad + st.cashSendIn - st.cashWithdrawOut;
+        const actual = acVal === '' ? null : Number(acVal);
+        const note = document.getElementById('drawer-note').value.trim();
+        const lines = [
+          `*${'Shop Hisab'} — Daily Galla Closing*`,
+          `Date: ${formatDisplayDate(dateStr)}`,
+          `-------------------------`,
+          `Opening Cash: ${formatPKR(opening)}`,
+          `+ Naqad Pkg/Load: ${formatPKR(st.paidPkgLoad)}`,
+          `+ Cash Send/In: ${formatPKR(st.cashSendIn)}`,
+          `− Cash Withdraw: ${formatPKR(st.cashWithdrawOut)}`,
+          `-------------------------`,
+          `Expected Closing: ${formatPKR(expected)}`,
+          actual !== null ? `Actual Ginti: ${formatPKR(actual)}` : null,
+          actual !== null ? `Farq: ${actual - expected === 0 ? 'Barabar (0)' : formatPKR(actual - expected)}` : null,
+          `Online: ${formatPKR(st.onlineTotal)} | Udhar: ${formatPKR(st.udharTotal)}`,
+          `Total Munafa: ${formatPKR(st.profitTotal)}`,
+          note ? `Note: ${note}` : null
+        ].filter(Boolean).join('\n');
+        if (navigator.clipboard) navigator.clipboard.writeText(lines).then(() => showToast('Galla closing copy ho gaya! WhatsApp par paste karein.', false));
+        else showToast('Copy support nahi mila.', false);
+      });
+
+      function updateBalModeUI() {
+        document.querySelectorAll('.bal-mode-btn').forEach(b => b.classList.toggle('btn-primary', b.dataset.bmode === ui.balMode));
+        const lbl = document.getElementById('bal-amount-label');
+        lbl.textContent = ui.balMode === 'add' ? 'Kitna Load / Balance Add Karna Hai (Rs.) *' : ui.balMode === 'sub' ? 'Kitna Minus Karna Hai (Rs.) *' : 'Asal Mojooda Balance Likhein (Rs.) *';
+      }
+      document.querySelectorAll('.bal-mode-btn').forEach(b => b.addEventListener('click', () => { ui.balMode = b.dataset.bmode; updateBalModeUI(); }));
+
+      function openBalanceModal(key) {
+        const meta = BALANCE_ACCOUNTS.find(a => a.key === key);
+        document.getElementById('bal-target-key').value = key;
+        document.getElementById('modal-bal-title').textContent = (meta ? meta.label : key) + ' Balance';
+        document.getElementById('bal-current-display').textContent = formatPKR(state.balances[key] || 0);
+        document.getElementById('bal-amount').value = '';
+        document.getElementById('bal-note').value = '';
+        ui.balMode = 'add'; updateBalModeUI();
+        openModal('modal-balance');
+        setTimeout(() => document.getElementById('bal-amount').focus(), 50);
+      }
+      document.getElementById('balance-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const key = document.getElementById('bal-target-key').value;
+        const amt = Math.round(Number(document.getElementById('bal-amount').value) || 0);
+        const note = document.getElementById('bal-note').value.trim();
+        let cur = Number(state.balances[key]) || 0;
+        if (ui.balMode === 'add') cur += amt;
+        else if (ui.balMode === 'sub') cur -= amt;
+        else cur = amt;
+        state.balances[key] = cur;
+        const now = new Date();
+        state.balanceLogs.push({ id: 'bl_' + Date.now(), key, mode: ui.balMode, amount: amt, after: cur, note, date: toLocalDateStr(now), createdAt: now.toISOString() });
+        if (state.balanceLogs.length > 100) state.balanceLogs = state.balanceLogs.slice(-100);
+        saveState(); closeModal('modal-balance'); renderGallaAndBalances();
+        showToast(`${key} balance update ho gaya! (${formatPKR(cur)})`, false);
+      });
+      document.getElementById('btn-clear-bal-logs').addEventListener('click', () => {
+        if (!state.balanceLogs.length) return;
+        if (!confirm('Refill history saaf karein? (Current SIM balance nahi badlega)')) return;
+        state.balanceLogs = []; saveState(); renderGallaAndBalances();
+        showToast('Refill history saaf ho gayi.', false);
+      });
+
+      // === CUSTOMER KHATA STATEMENT ===
+      function getCustomerKey(e) {
+        const digits = (e.phone || '').replace(/\D/g, '');
+        return digits.length >= 7 ? digits : ('name_' + (e.customer || 'unknown').toLowerCase().trim());
+      }
+      function buildCustomers() {
+        const map = {};
+        state.entries.forEach(e => {
+          const k = getCustomerKey(e);
+          if (!map[k]) map[k] = { key: k, phone: e.phone || '', name: e.customer || '', total: 0, paid: 0, due: 0, count: 0, lastAt: e.createdAt, entries: [] };
+          const c = map[k];
+          if (!c.name && e.customer) c.name = e.customer;
+          if (!c.phone && e.phone) c.phone = e.phone;
+          const amt = Number(e.amount) || 0;
+          c.total += amt;
+          if (e.status === 'Udhar') c.due += amt; else c.paid += amt;
+          c.count++;
+          if (new Date(e.createdAt) > new Date(c.lastAt)) c.lastAt = e.createdAt;
+          c.entries.push(e);
+        });
+        return Object.values(map).sort((a, b) => (b.due - a.due) || (new Date(b.lastAt) - new Date(a.lastAt)));
+      }
+      function renderKhata() {
+        const all = buildCustomers();
+        const debtors = all.filter(c => c.due > 0);
+        const totalDue = debtors.reduce((s, c) => s + c.due, 0);
+        document.getElementById('khata-kpi-customers').textContent = all.length;
+        document.getElementById('khata-kpi-debtors').textContent = debtors.length;
+        document.getElementById('khata-kpi-total').textContent = formatPKR(totalDue);
+
+        const q = document.getElementById('khata-search').value.trim().toLowerCase();
+        const filtered = all.filter(c => {
+          if (ui.khataFilter === 'udhar' && c.due <= 0) return false;
+          if (q && !`${c.name} ${c.phone}`.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        const listEl = document.getElementById('khata-list');
+        if (!filtered.length) {
+          listEl.innerHTML = `<div class="text-muted" style="text-align:center; padding:24px 0; font-size:12.5px;">Koi customer record nahi mila.</div>`;
+          return;
+        }
+        listEl.innerHTML = filtered.map(c => `
+          <button type="button" class="entry-item khata-open-btn" data-key="${esc(c.key)}" style="text-align:left; width:100%; cursor:pointer;">
+            <div class="entry-row" style="align-items:center;">
+              <div style="min-width:0; flex:1;">
+                <div style="font-weight:700; font-size:14px;" class="truncate">${esc(c.name || 'Customer')}</div>
+                <div class="text-muted mono" style="font-size:12px;">${esc(c.phone)}</div>
+                <div class="text-muted" style="font-size:11.5px; margin-top:2px;">${c.count} entries • Total: ${formatPKR(c.total)} • Aakhri: ${esc(formatDisplayDate(toLocalDateStr(new Date(c.lastAt))))}</div>
+              </div>
+              <div style="text-align:right; flex-shrink:0;">
+                ${c.due > 0
+                  ? `<div class="text-warning tabular" style="font-weight:700; font-size:15px;">${formatPKR(c.due)}</div><div class="tag tag-udhar" style="margin-top:2px;">Udhar Baqi</div>`
+                  : `<div class="text-success" style="font-weight:700; font-size:13px;">Clear ✓</div><div class="text-muted" style="font-size:11px;">Statement →</div>`}
+              </div>
+            </div>
+          </button>`).join('');
+        listEl.querySelectorAll('.khata-open-btn').forEach(b => b.addEventListener('click', () => openKhataModal(b.dataset.key)));
+      }
+      document.getElementById('khata-search').addEventListener('input', renderKhata);
+      document.querySelectorAll('.khata-filter-btn').forEach(b => b.addEventListener('click', () => {
+        ui.khataFilter = b.dataset.kfilter;
+        document.querySelectorAll('.khata-filter-btn').forEach(x => x.classList.toggle('active', x.dataset.kfilter === ui.khataFilter));
+        renderKhata();
+      }));
+
+      function openKhataModal(custKey) {
+        const cust = buildCustomers().find(c => c.key === custKey);
+        if (!cust) return;
+        ui.khataPhone = custKey;
+        document.getElementById('khata-modal-name').textContent = cust.name || 'Customer Khata';
+        document.getElementById('khata-modal-phone').textContent = cust.phone;
+        document.getElementById('khata-st-total').textContent = formatPKR(cust.total);
+        document.getElementById('khata-st-paid').textContent = formatPKR(cust.paid);
+        document.getElementById('khata-st-due').textContent = formatPKR(cust.due);
+        document.getElementById('btn-khata-settle-all').classList.toggle('hidden', cust.due <= 0);
+
+        const sorted = cust.entries.slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        const stEl = document.getElementById('khata-st-list');
+        stEl.innerHTML = sorted.map(e => {
+          const stCls = e.status === 'Udhar' ? 'tag-udhar' : e.status === 'Online' ? 'tag-online' : 'tag-paid';
+          return `<div class="entry-item" style="padding:9px 10px;">
+            <div class="entry-row" style="align-items:center;">
+              <div style="min-width:0; flex:1;">
+                <div style="font-size:12.5px; font-weight:600;" class="truncate">#${e.serial} • ${esc(e.title)}</div>
+                <div class="text-muted" style="font-size:11.5px;">${esc(formatDisplayDate(e.date))} • ${formatTime12(e.createdAt)} • <span class="net-badge ${netClass(e.network)}" style="font-size:10.5px;">${esc(e.network)}</span></div>
+              </div>
+              <div style="text-align:right; flex-shrink:0; display:flex; align-items:center; gap:6px;">
+                <div>
+                  <div class="tabular" style="font-weight:700; font-size:13.5px;">${formatPKR(e.amount)}</div>
+                  <span class="tag ${stCls}" style="font-size:10.5px;">${esc(e.status)}</span>
+                </div>
+                ${e.status === 'Udhar' ? `<button type="button" class="btn btn-sm k-pay-one" data-id="${esc(e.id)}" style="background:var(--success-bg); color:var(--success); border-color:transparent; font-weight:600;">Paid</button>` : ''}
+              </div>
+            </div>
+          </div>`;
+        }).join('');
+        stEl.querySelectorAll('.k-pay-one').forEach(b => b.addEventListener('click', () => {
+          const target = state.entries.find(x => x.id === b.dataset.id);
+          if (!target) return;
+          target.status = 'Paid'; saveState(); renderAll(); openKhataModal(custKey);
+          showToast(`#${target.serial} wasool (Paid) mark ho gaya!`, false);
+        }));
+        openModal('modal-khata');
+      }
+
+      document.getElementById('btn-khata-settle-all').addEventListener('click', () => {
+        const cust = buildCustomers().find(c => c.key === ui.khataPhone);
+        if (!cust || cust.due <= 0) return;
+        if (!confirm(`${cust.name || cust.phone} ka tamam ${formatPKR(cust.due)} udhar Paid mark karein?`)) return;
+        ui.undoSnapshot = { entries: state.entries.map(e => Object.assign({}, e)), nextSerial: state.nextSerial, balances: Object.assign({}, state.balances) };
+        const ids = new Set(cust.entries.filter(e => e.status === 'Udhar').map(e => e.id));
+        state.entries.forEach(e => { if (ids.has(e.id)) e.status = 'Paid'; });
+        saveState(); renderAll(); openKhataModal(ui.khataPhone);
+        showToast(`${cust.name || cust.phone} ka tamam udhar clear ho gaya!`, true);
+      });
+
+      document.getElementById('btn-khata-whatsapp').addEventListener('click', () => {
+        const cust = buildCustomers().find(c => c.key === ui.khataPhone);
+        if (!cust) return;
+        const pending = cust.entries.filter(e => e.status === 'Udhar').sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+        const recent = cust.entries.slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 8);
+        const rows = (pending.length ? pending : recent).map(e =>
+          `• ${e.date}: ${e.title} — ${formatPKR(e.amount)} (${e.status})`
+        );
+        const text = [
+          `*${'Shop Hisab'} — Khata Statement*`,
+          `Customer: ${cust.name || 'Customer'}`,
+          `Number: ${cust.phone}`,
+          `Date: ${formatDisplayDate(getTodayStr())}`,
+          `-------------------------`,
+          pending.length ? `*Baqi Udhar Tafseel:*` : `*Haaliya Entries:*`,
+          ...rows,
+          `-------------------------`,
+          `Total Kaam: ${formatPKR(cust.total)}`,
+          `Total Ada (Paid): ${formatPKR(cust.paid)}`,
+          `*Baqi Udhar: ${formatPKR(cust.due)}*`,
+          `-------------------------`,
+          cust.due > 0 ? `Meharbani farma kar baqi raqam ada kar dein. Shukriya!` : `Aap ka khata bilkul clear hai. Shukriya!`
+        ].join('\n');
+        if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => showToast('WhatsApp statement copy ho gaya!', false));
+        else { document.getElementById('receipt-text').textContent = text; openModal('modal-receipt'); }
+      });
+
+      document.getElementById('btn-khata-new-entry').addEventListener('click', () => {
+        const cust = buildCustomers().find(c => c.key === ui.khataPhone);
+        closeModal('modal-khata');
+        switchTab('entry');
+        if (cust) {
+          document.getElementById('entry-phone').value = cust.phone;
+          document.getElementById('entry-customer').value = cust.name || '';
+          document.getElementById('entry-phone').dispatchEvent(new Event('input'));
+          document.getElementById('entry-amount').focus();
+        }
       });
 
       function dl(name, content, mime) {
@@ -1392,7 +2013,7 @@
         const f = this.files[0]; if (!f) return;
         const r = new FileReader();
         r.onload = () => {
-          try { const p = JSON.parse(r.result); if (!Array.isArray(p.entries) || !Array.isArray(p.packages)) throw 0; state = p; saveState(); renderAll(); showToast('Backup restore ho gaya!', false); }
+          try { const p = JSON.parse(r.result); if (!Array.isArray(p.entries) || !Array.isArray(p.packages)) throw 0; state = ensureStateDefaults(p); saveState(); renderAll(); showToast('Backup restore ho gaya!', false); }
           catch { showToast('Galat backup file!', false); }
         };
         r.readAsText(f); this.value = '';
@@ -1409,7 +2030,7 @@
       });
       document.getElementById('btn-clear-all').addEventListener('click', () => {
         if (!confirm('Tamam entries clear karna chahte hain?')) return;
-        ui.undoSnapshot = { entries: state.entries.slice(), nextSerial: state.nextSerial };
+        ui.undoSnapshot = { entries: state.entries.slice(), nextSerial: state.nextSerial, balances: Object.assign({}, state.balances) };
         state.entries = []; state.hasSample = false; state.nextSerial = 101;
         saveState(); renderAll(); showToast('Tamam entries clear ho gayi.', true);
       });
@@ -1417,6 +2038,8 @@
       function renderAll() {
         renderKPIs(); updateEntryFormUI(); renderRecentEntries();
         if (ui.activeTab === 'history') renderHistory();
+        if (ui.activeTab === 'galla') renderGallaAndBalances();
+        if (ui.activeTab === 'khata') renderKhata();
         if (ui.activeTab === 'packages') renderPackagesManager();
         if (ui.activeTab === 'reports') renderReports();
       }

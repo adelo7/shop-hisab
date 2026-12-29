@@ -1,4 +1,4 @@
-const CACHE_NAME = 'asaan-shop-hisab-v4';
+const CACHE_NAME = 'shop-hisab-v6';
 const ASSETS = [
   './',
   './manifest.json',
