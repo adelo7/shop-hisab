@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asaan Shop Hisab — Offline Mobile Shop App</title>
+  <meta name="description" content="100% offline mobile shop entry and history app for Zong, Jazz, Ufone, Telenor packages, easyload, and cash transactions." />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Shop Hisab" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --placeholder: #94a3b8;
+      --primary: #0f766e;
+      --primary-fg: #ffffff;
+      --primary-hover: #0d9488;
+      --success: #059669;
+      --success-bg: rgba(16, 185, 129, 0.12);
+      --warning: #d97706;
+      --warning-bg: rgba(245, 158, 11, 0.14);
+      --danger: #dc2626;
+      --link: #0284c7;
+      --link-bg: rgba(14, 165, 233, 0.12);
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.16);
+    }
+    html.dark {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1c2740;
+      --border: #26334d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --placeholder: #64748b;
+      --primary: #14b8a6;
+      --primary-fg: #042f2e;
+      --primary-hover: #2dd4bf;
+      --success: #34d399;
+      --success-bg: rgba(52, 211, 153, 0.15);
+      --warning: #fbbf24;
+      --warning-bg: rgba(251, 191, 36, 0.15);
+      --danger: #f87171;
+      --link: #38bdf8;
+      --link-bg: rgba(56, 189, 248, 0.15);
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .hidden { display: none !important; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .container { max-width: 1080px; margin: 0 auto; padding: 14px 16px 64px; }
+    .stack > * + * { margin-top: 14px; }
+
+    /* Header */
+    .header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .logo-box {
+      width: 42px; height: 42px; border-radius: 12px; background: var(--primary);
+      color: var(--primary-fg); display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; box-shadow: var(--shadow);
+    }
+    .brand h1 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand p { margin: 0; font-size: 12px; color: var(--muted); }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .clock-box { text-align: right; margin-right: 4px; display: none; }
+    @media (min-width: 640px) { .clock-box { display: block; } }
+    .clock-date { font-size: 12px; font-weight: 600; }
+    .clock-time { font-size: 12px; color: var(--muted); }
+
+    /* Buttons & Inputs */
+    button, input, select { font-family: inherit; font-size: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 13px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); font-size: 12.5px; font-weight: 500;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+    }
+    .btn:hover { background: var(--surface-2); }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 600; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface-2); border-color: var(--border); font-weight: 500; }
+    .btn-danger { color: var(--danger); }
+    .btn-sm { padding: 5px 9px; border-radius: 8px; font-size: 12px; }
+    .btn-block { width: 100%; padding: 11px 16px; font-size: 14px; border-radius: 12px; }
+
+    .field label { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 4px; }
+    .input, .select {
+      width: 100%; padding: 9px 11px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg);
+      color: var(--text); font-size: 13.5px;
+    }
+    .input::placeholder { color: var(--placeholder); }
+
+    /* Card */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; box-shadow: var(--shadow);
+    }
+
+    /* Sample banner */
+    .banner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 10px 14px; border-radius: 12px;
+      background: var(--surface); border: 1px solid var(--border); font-size: 12.5px;
+    }
+    .banner-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warning); display: inline-block; margin-right: 6px; }
+
+    /* KPIs */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 900px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); gap: 12px; } }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 13px 14px; box-shadow: var(--shadow); text-align: left;
+    }
+    .kpi-click:hover { border-color: var(--warning); }
+    .kpi-top { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); gap: 4px; }
+    .kpi-val { font-size: 20px; font-weight: 700; margin-top: 4px; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .text-success { color: var(--success); }
+    .text-warning { color: var(--warning); }
+    .text-muted { color: var(--muted); }
+    .text-danger { color: var(--danger); }
+    .text-link { color: var(--link); }
+
+    /* Nav Tabs */
+    .tabs {
+      display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--border);
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      padding: 9px 14px; background: none; border: none; border-bottom: 2px solid transparent;
+      font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .pill-count {
+      padding: 1px 7px; border-radius: 999px; font-size: 11px;
+      background: var(--surface-2); color: var(--text);
+    }
+
+    /* Layout Grids */
+    .entry-layout { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+    @media (min-width: 920px) { .entry-layout { grid-template-columns: 7fr 5fr; } }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 520px) { .grid-2 { grid-template-columns: repeat(2, 1fr); } }
+    .grid-2-fixed { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .pkg-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 600px) { .pkg-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 920px) { .pkg-grid { grid-template-columns: repeat(3, 1fr); } }
+    .report-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 760px) { .report-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .filter-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media (min-width: 760px) { .filter-grid { grid-template-columns: repeat(5, 1fr); } }
+
+    /* Network Colors */
+    .net-zong { --nc: #65a30d; --nb: rgba(132, 204, 22, 0.16); --nt: #3f6212; }
+    .net-jazz { --nc: #dc2626; --nb: rgba(239, 68, 68, 0.14); --nt: #b91c1c; }
+    .net-ufone { --nc: #ea580c; --nb: rgba(249, 115, 22, 0.14); --nt: #c2410c; }
+    .net-telenor { --nc: #0284c7; --nb: rgba(14, 165, 233, 0.14); --nt: #0369a1; }
+    .net-cash { --nc: #059669; --nb: rgba(16, 185, 129, 0.14); --nt: #047857; }
+    html.dark .net-zong { --nt: #bef264; }
+    html.dark .net-jazz { --nt: #fca5a5; }
+    html.dark .net-ufone { --nt: #fdba74; }
+    html.dark .net-telenor { --nt: #7dd3fc; }
+    html.dark .net-cash { --nt: #6ee7b7; }
+
+    .net-badge {
+      display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 6px;
+      font-size: 11.5px; font-weight: 600; background: var(--nb); color: var(--nt);
+    }
+    .net-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--nc); display: inline-block; flex-shrink: 0; }
+    .net-btn {
+      padding: 9px 6px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); display: flex; align-items: center; justify-content: center;
+      gap: 6px; font-size: 12.5px; font-weight: 500;
+    }
+    .net-btn.active { background: var(--nb); border-color: var(--nc); color: var(--nt); font-weight: 700; }
+
+    .svc-btn {
+      padding: 10px 8px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--surface); display: flex; align-items: center; justify-content: center;
+      gap: 6px; font-size: 13px; font-weight: 600;
+    }
+    .svc-btn.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+
+    .chips { display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .chips-wrap { flex-wrap: wrap; }
+    .chip {
+      padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--muted); font-size: 12px; white-space: nowrap;
+    }
+    .chip.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 600; }
+    .amt-chip {
+      padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); font-size: 12px;
+    }
+    .amt-chip:hover { border-color: var(--primary); }
+
+    .status-btn {
+      padding: 8px 4px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--bg); font-size: 12px; font-weight: 500;
+    }
+    .status-btn.active { background: var(--surface-2); border-color: var(--primary); font-weight: 700; }
+    .status-btn.active-udhar { background: var(--warning-bg); border-color: var(--warning); color: var(--warning); font-weight: 700; }
+
+    /* Entry Row */
+    .entry-item {
+      padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg); display: flex; flex-direction: column; gap: 8px;
+    }
+    .entry-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .entry-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 4px; }
+    .tag {
+      padding: 2px 7px; border-radius: 6px; font-size: 11.5px; font-weight: 500;
+      background: var(--surface-2); color: var(--text);
+    }
+    .tag-paid { background: var(--success-bg); color: var(--success); }
+    .tag-online { background: var(--link-bg); color: var(--link); }
+    .tag-udhar { background: var(--warning-bg); color: var(--warning); font-weight: 600; }
+    .entry-title { font-size: 14px; font-weight: 600; }
+    .entry-meta { font-size: 12px; color: var(--muted); }
+    .entry-amt { text-align: right; flex-shrink: 0; }
+    .entry-amt-val { font-size: 15px; font-weight: 700; }
+    .entry-actions {
+      display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px;
+      padding-top: 8px; border-top: 1px solid var(--border);
+    }
+
+    /* Date Group */
+    .group-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden; box-shadow: var(--shadow);
+    }
+    .group-head {
+      padding: 10px 14px; background: var(--surface-2);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 6px; font-size: 12.5px;
+    }
+    .group-body { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+
+    /* Progress bar */
+    .bar-bg { height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: var(--nc, var(--primary)); transition: width 0.25s ease; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.55);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal {
+      width: 100%; max-width: 440px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 16px; padding: 18px;
+      box-shadow: var(--shadow-lg);
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .modal-head h3 { margin: 0; font-size: 16px; font-weight: 700; }
+    .close-btn { border: none; background: none; font-size: 22px; color: var(--muted); padding: 0 4px; }
+    .receipt-pre {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; font-size: 12.5px; white-space: pre-wrap; margin: 0;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 60;
+      background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 12px;
+      font-size: 13px; font-weight: 500; box-shadow: var(--shadow-lg);
+      display: flex; align-items: center; gap: 12px; max-width: 92vw;
+    }
+    .toast-undo { background: none; border: none; color: inherit; text-decoration: underline; font-weight: 700; }
+    .link-btn { background: none; border: none; color: var(--link); font-size: 12px; font-weight: 500; padding: 0; }
+    .link-btn:hover { text-decoration: underline; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container stack">
+    <header class="header">
+      <div class="brand">
+        <div class="logo-box" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+            <line x1="12" y1="18" x2="12.01" y2="18"></line>
+            <path d="M9 8h6M9 12h4"></path>
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <h1 id="shop-title" class="truncate">Asaan Shop Hisab</h1>
+          <p class="truncate">Packages, Easyload &amp; Cash Transactions — Offline Ready</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="clock-box">
+          <div id="live-date" class="clock-date"></div>
+          <div id="live-clock" class="clock-time tabular"></div>
+        </div>
+        <button id="btn-install-app" type="button" class="btn btn-primary" title="Mobile par App Install Karein">📲 Install App</button>
+        <button id="btn-theme" type="button" class="btn" title="Light / Dark Mode">🌙</button>
+        <button id="btn-open-settings" type="button" class="btn">⚙ Settings</button>
+      </div>
+    </header>
+
+    <div id="sample-banner" class="banner hidden">
+      <div><span class="banner-dot"></span>Abhi <strong>sample entries</strong> dikhayi ja rahi hain taake aap sequence dekh sakein.</div>
+      <button id="btn-clear-sample" type="button" class="btn btn-secondary btn-sm">Sample Data Saaf Karein</button>
+    </div>
+
+    <section class="kpi-grid" aria-label="Today summary">
+      <div class="kpi">
+        <div class="kpi-top"><span>Aaj ki Total Sale</span><span id="kpi-count" class="tabular">0</span></div>
+        <div id="kpi-total" class="kpi-val tabular">Rs. 0</div>
+        <div id="kpi-breakdown" class="kpi-sub truncate">Pkg: 0 • Load: 0 • Cash: 0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-top"><span>Total Munafa (Profit)</span></div>
+        <div id="kpi-profit" class="kpi-val tabular text-success">Rs. 0</div>
+        <div class="kpi-sub">Commission &amp; fee mila kar</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-top"><span>Cash Nikalwana / Bhejna</span></div>
+        <div id="kpi-cash" class="kpi-val tabular">Rs. 0</div>
+        <div id="kpi-cash-sub" class="kpi-sub truncate">In: Rs. 0 • Out: Rs. 0</div>
+      </div>
+      <button id="kpi-udhar-card" type="button" class="kpi kpi-click">
+        <div class="kpi-top"><span>Pending Udhar</span><span id="kpi-udhar-count" class="tabular">0</span></div>
+        <div id="kpi-udhar" class="kpi-val tabular text-warning">Rs. 0</div>
+        <div class="kpi-sub">Click kar ke dekhein →</div>
+      </button>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="entry">+ Nayi Entry</button>
+      <button type="button" class="tab-btn" data-tab="history">History <span id="nav-history-badge" class="pill-count tabular">0</span></button>
+      <button type="button" class="tab-btn" data-tab="packages">Packages List</button>
+      <button type="button" class="tab-btn" data-tab="reports">Hisab &amp; Reports</button>
+    </nav>
+
+    <!-- ENTRY -->
+    <main id="panel-entry" class="tab-panel entry-layout">
+      <form id="entry-form" class="card stack">
+        <div class="row-between">
+          <h2 style="margin:0; font-size:16px;">Kaam ki Entry Karein</h2>
+          <span id="form-serial-preview" class="mono text-muted" style="font-size:12px;">Next #101</span>
+        </div>
+
+        <div class="grid-3">
+          <button type="button" class="svc-btn" data-service="package">Package</button>
+          <button type="button" class="svc-btn" data-service="easyload">Easyload</button>
+          <button type="button" class="svc-btn" data-service="cash">Cash In/Out</button>
+        </div>
+
+        <div id="section-network">
+          <div class="row-between" style="margin-bottom:5px;">
+            <span class="text-muted" style="font-size:12px; font-weight:500;">Network Select Karein</span>
+            <span id="network-detect-hint" class="text-muted" style="font-size:12px;"></span>
+          </div>
+          <div class="grid-4">
+            <button type="button" class="net-btn net-zong" data-network="Zong"><span class="net-dot"></span>Zong</button>
+            <button type="button" class="net-btn net-jazz" data-network="Jazz"><span class="net-dot"></span>Jazz</button>
+            <button type="button" class="net-btn net-ufone" data-network="Ufone"><span class="net-dot"></span>Ufone</button>
+            <button type="button" class="net-btn net-telenor" data-network="Telenor"><span class="net-dot"></span>Telenor</button>
+          </div>
+        </div>
+
+        <div id="section-package" class="stack">
+          <div>
+            <div class="row-between" style="margin-bottom:6px;">
+              <span class="text-muted" style="font-size:12px; font-weight:500;">Package Category</span>
+              <button type="button" id="btn-quick-add-pkg" class="link-btn">+ Naya Package Add Karein</button>
+            </div>
+            <div id="entry-cat-chips" class="chips"></div>
+          </div>
+          <div class="field">
+            <label for="entry-package-select">Package Select Karein</label>
+            <select id="entry-package-select" class="select"></select>
+          </div>
+          <div id="custom-pkg-wrap" class="grid-2 hidden">
+            <div class="field">
+              <label for="entry-custom-pkg-name">Package ka Naam *</label>
+              <input id="entry-custom-pkg-name" class="input" type="text" placeholder="e.g. Monthly Pro 100GB" />
+            </div>
+            <div class="field">
+              <label for="entry-custom-pkg-cat">Category</label>
+              <select id="entry-custom-pkg-cat" class="select">
+                <option value="All-in-One">All-in-One</option>
+                <option value="Data">Data</option>
+                <option value="Call">Call</option>
+                <option value="Social">Social</option>
+                <option value="SMS">SMS</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="section-cash" class="stack hidden">
+          <div class="grid-2-fixed">
+            <button type="button" class="btn cashtype-btn" data-cashtype="Cash Send">↗ Paisey Bhejna</button>
+            <button type="button" class="btn cashtype-btn" data-cashtype="Cash Withdraw">↙ Paisey Nikalwana</button>
+            <button type="button" class="btn cashtype-btn" data-cashtype="Cash Deposit">↓ Account Deposit</button>
+            <button type="button" class="btn cashtype-btn" data-cashtype="Bill Payment">🧾 Bill Payment</button>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="entry-cash-channel">Channel / Wallet</label>
+              <select id="entry-cash-channel" class="select">
+                <option value="JazzCash">JazzCash</option>
+                <option value="EasyPaisa">EasyPaisa</option>
+                <option value="SadaPay">SadaPay</option>
+                <option value="NayaPay">NayaPay</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+                <option value="UPaisa">UPaisa</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="entry-tid">Transaction ID (Optional)</label>
+              <input id="entry-tid" class="input mono" type="text" placeholder="e.g. 0948271625" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="entry-phone">Customer Mobile Number *</label>
+            <input id="entry-phone" class="input mono tabular" type="tel" inputmode="tel" placeholder="03xx-xxxxxxx" required />
+          </div>
+          <div class="field">
+            <label for="entry-customer">Customer Naam <span id="customer-req-hint">(Optional)</span></label>
+            <input id="entry-customer" class="input" type="text" placeholder="e.g. Ali Ahmed" />
+          </div>
+        </div>
+
+        <div>
+          <div class="grid-2-fixed">
+            <div class="field">
+              <label for="entry-amount">Raqam / Amount (Rs.) *</label>
+              <input id="entry-amount" class="input tabular" style="font-size:16px; font-weight:700;" type="number" min="1" step="1" required placeholder="0" />
+            </div>
+            <div class="field">
+              <label for="entry-profit">Munafa / Fee (Rs.)</label>
+              <input id="entry-profit" class="input tabular text-success" style="font-size:16px; font-weight:700;" type="number" min="0" step="1" placeholder="0" />
+            </div>
+          </div>
+          <div id="quick-amount-chips" class="chips chips-wrap" style="margin-top:8px;"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Payment Status</label>
+            <div class="grid-3">
+              <button type="button" class="status-btn" data-status="Paid">Naqad Paid</button>
+              <button type="button" class="status-btn" data-status="Online">Online</button>
+              <button type="button" class="status-btn" data-status="Udhar">Udhar</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="entry-note">Note (Optional)</label>
+            <input id="entry-note" class="input" type="text" placeholder="Koi khaas baat..." />
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <button type="submit" class="btn btn-primary btn-block" style="flex:1;">Entry Save Karein</button>
+          <button type="button" id="btn-reset-form" class="btn btn-secondary">Reset</button>
+        </div>
+        <p id="form-error" class="hidden text-danger" style="margin:0; font-size:12.5px; font-weight:500;"></p>
+      </form>
+
+      <aside class="card stack">
+        <div class="row-between">
+          <h2 style="margin:0; font-size:14.5px;">Taza Entries (Latest)</h2>
+          <button type="button" id="btn-view-all-history" class="link-btn">Tamam Dekhein →</button>
+        </div>
+        <div id="recent-entries-list" class="stack" style="--gap:8px;"></div>
+      </aside>
+    </main>
+
+    <!-- HISTORY -->
+    <section id="panel-history" class="tab-panel stack hidden">
+      <div class="card stack">
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <input id="filter-search" class="input" style="flex:1; min-width:180px;" type="search" placeholder="Number, naam, package, TID ya #serial search karein..." />
+          <button type="button" id="btn-export-csv" class="btn btn-secondary">CSV Export</button>
+        </div>
+        <div class="filter-grid">
+          <select id="filter-date" class="select">
+            <option value="all">Tamam Tareekh</option>
+            <option value="today">Aaj (Today)</option>
+            <option value="yesterday">Kal (Yesterday)</option>
+            <option value="7days">Pichle 7 Din</option>
+            <option value="month">Is Mahine</option>
+            <option value="custom">Khaas Tareekh...</option>
+          </select>
+          <select id="filter-service" class="select">
+            <option value="all">Tamam Services</option>
+            <option value="package">Packages Only</option>
+            <option value="easyload">Easyload Only</option>
+            <option value="cash">Cash In/Out Only</option>
+          </select>
+          <select id="filter-network" class="select">
+            <option value="all">Tamam Networks</option>
+            <option value="Zong">Zong</option>
+            <option value="Jazz">Jazz</option>
+            <option value="Ufone">Ufone</option>
+            <option value="Telenor">Telenor</option>
+            <option value="JazzCash">JazzCash</option>
+            <option value="EasyPaisa">EasyPaisa</option>
+            <option value="Bank Transfer">Bank Transfer</option>
+          </select>
+          <select id="filter-category" class="select">
+            <option value="all">Tamam Categories</option>
+            <option value="All-in-One">All-in-One</option>
+            <option value="Data">Data</option>
+            <option value="Call">Call</option>
+            <option value="Social">Social</option>
+            <option value="SMS">SMS</option>
+            <option value="Cash Send">Cash Send</option>
+            <option value="Cash Withdraw">Cash Withdraw</option>
+            <option value="Cash Deposit">Cash Deposit</option>
+            <option value="Bill Payment">Bill Payment</option>
+          </select>
+          <select id="filter-status" class="select">
+            <option value="all">Tamam Status</option>
+            <option value="Paid">Naqad Paid</option>
+            <option value="Online">Online</option>
+            <option value="Udhar">Udhar (Pending)</option>
+          </select>
+        </div>
+        <div id="filter-custom-date-wrap" class="hidden" style="display:flex; align-items:center; gap:8px; font-size:12.5px;">
+          <label for="filter-custom-date" class="text-muted">Tareekh chunein:</label>
+          <input id="filter-custom-date" class="input" style="width:auto;" type="date" />
+        </div>
+        <div class="row-between" style="padding-top:10px; border-top:1px solid var(--border); font-size:12.5px;">
+          <span id="history-summary-text" class="text-muted tabular"></span>
+          <button type="button" id="btn-reset-filters" class="link-btn hidden">Filters Reset Karein</button>
+        </div>
+      </div>
+      <div id="history-list" class="stack"></div>
+    </section>
+
+    <!-- PACKAGES -->
+    <section id="panel-packages" class="tab-panel stack hidden">
+      <div class="card row-between" style="flex-wrap:wrap;">
+        <div>
+          <h2 style="margin:0; font-size:16px;">Packages Directory</h2>
+          <p class="text-muted" style="margin:2px 0 0; font-size:12.5px;">Apne packages yahan save rakhein aur entry par ek click mein use karein.</p>
+        </div>
+        <button type="button" id="btn-open-pkg-modal" class="btn btn-primary">+ Naya Package Add Karein</button>
+      </div>
+      <div class="row-between" style="flex-wrap:wrap;">
+        <div id="pkg-net-filter" class="chips"></div>
+        <select id="pkg-cat-filter" class="select" style="width:auto; min-width:150px;">
+          <option value="all">Tamam Categories</option>
+          <option value="All-in-One">All-in-One</option>
+          <option value="Data">Data</option>
+          <option value="Call">Call</option>
+          <option value="Social">Social</option>
+          <option value="SMS">SMS</option>
+        </select>
+      </div>
+      <div id="packages-grid" class="pkg-grid"></div>
+    </section>
+
+    <!-- REPORTS -->
+    <section id="panel-reports" class="tab-panel stack hidden">
+      <div class="stack" style="--gap:8px;">
+        <div class="row-between" style="flex-wrap:wrap;">
+          <h2 style="margin:0; font-size:16px;">Karobar ka Hisab &amp; Reports</h2>
+          <select id="report-range" class="select" style="width:auto;">
+            <option value="today">Aaj (Today)</option>
+            <option value="yesterday">Kal (Yesterday)</option>
+            <option value="7days">Pichle 7 Din</option>
+            <option value="month">Is Mahine</option>
+            <option value="custom">Khaas Tareekh (Calendar)...</option>
+            <option value="all" selected>Tamam Waqt</option>
+          </select>
+        </div>
+        <div id="report-custom-date-wrap" class="hidden" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:12.5px;">
+          <label for="report-custom-date" class="text-muted">Calendar se tareekh chunein:</label>
+          <input id="report-custom-date" class="input" style="width:auto;" type="date" />
+        </div>
+        <div id="report-summary-line" class="text-muted tabular" style="font-size:12.5px;"></div>
+      </div>
+      <div class="report-grid">
+        <div class="card stack">
+          <h3 style="margin:0; font-size:14.5px;">Network-wise Sale</h3>
+          <div id="report-networks" class="stack"></div>
+        </div>
+        <div class="card stack">
+          <h3 style="margin:0; font-size:14.5px;">Service-wise Breakdown</h3>
+          <div id="report-services" class="stack"></div>
+        </div>
+      </div>
+      <div class="card stack">
+        <div class="row-between">
+          <h3 style="margin:0; font-size:14.5px;">Udhar Khata (Baqi Raqam)</h3>
+          <strong id="report-udhar-total" class="text-warning tabular">Rs. 0</strong>
+        </div>
+        <div id="report-udhar-list" class="stack"></div>
+      </div>
+      <div class="card stack">
+        <div>
+          <h3 style="margin:0; font-size:14.5px;">Data Backup &amp; Export</h3>
+          <p class="text-muted" style="margin:3px 0 0; font-size:12.5px;">Sari entries is browser mein offline save rehti hain. Backup ke liye JSON download kar ke mehfooz rakh lein.</p>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button type="button" id="btn-backup-json" class="btn btn-secondary">JSON Backup Download</button>
+          <label class="btn btn-secondary" style="cursor:pointer;">Backup Restore Karein<input id="input-restore-json" type="file" accept=".json" class="hidden" /></label>
+          <button type="button" id="btn-report-csv" class="btn btn-secondary">CSV (Excel) Export</button>
+          <button type="button" id="btn-load-sample" class="btn">Sample Data Wapis Laayein</button>
+          <button type="button" id="btn-clear-all" class="btn btn-danger">Sara Data Clear Karein</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODALS -->
+  <div id="modal-pkg" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modal-pkg-title">Naya Package Add Karein</h3>
+        <button type="button" class="close-btn" data-close="modal-pkg">&times;</button>
+      </div>
+      <form id="pkg-form" class="stack">
+        <input type="hidden" id="pkg-edit-id" />
+        <div class="grid-2-fixed">
+          <div class="field"><label for="pkg-network">Network</label><select id="pkg-network" class="select"><option>Zong</option><option>Jazz</option><option>Ufone</option><option>Telenor</option></select></div>
+          <div class="field"><label for="pkg-category">Category</label><select id="pkg-category" class="select"><option>All-in-One</option><option>Data</option><option>Call</option><option>Social</option><option>SMS</option></select></div>
+        </div>
+        <div class="field"><label for="pkg-name">Package ka Naam *</label><input id="pkg-name" class="input" required placeholder="e.g. Monthly Super Card" /></div>
+        <div class="grid-3">
+          <div class="field"><label for="pkg-price">Price *</label><input id="pkg-price" class="input tabular" type="number" min="1" required /></div>
+          <div class="field"><label for="pkg-profit">Munafa</label><input id="pkg-profit" class="input tabular" type="number" min="0" /></div>
+          <div class="field"><label for="pkg-validity">Muddat</label><select id="pkg-validity" class="select"><option>Daily</option><option>3 Days</option><option>Weekly</option><option selected>Monthly</option></select></div>
+        </div>
+        <div class="field"><label for="pkg-desc">Details (Optional)</label><input id="pkg-desc" class="input" placeholder="e.g. 30GB Data, 1000 Mins" /></div>
+        <div style="display:flex; gap:8px;">
+          <button type="submit" class="btn btn-primary" style="flex:1;">Save Package</button>
+          <button type="button" class="btn btn-secondary" data-close="modal-pkg">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-edit-entry" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Entry Edit Karein <span id="edit-entry-serial" class="mono text-muted" style="font-size:12px;"></span></h3>
+        <button type="button" class="close-btn" data-close="modal-edit-entry">&times;</button>
+      </div>
+      <form id="edit-entry-form" class="stack">
+        <input type="hidden" id="edit-entry-id" />
+        <div class="grid-2-fixed">
+          <div class="field"><label for="edit-phone">Phone *</label><input id="edit-phone" class="input mono" required /></div>
+          <div class="field"><label for="edit-customer">Customer</label><input id="edit-customer" class="input" /></div>
+        </div>
+        <div class="field"><label for="edit-title">Details / Package *</label><input id="edit-title" class="input" required /></div>
+        <div class="grid-2-fixed">
+          <div class="field"><label for="edit-amount">Amount *</label><input id="edit-amount" class="input tabular" type="number" min="1" required /></div>
+          <div class="field"><label for="edit-profit">Munafa</label><input id="edit-profit" class="input tabular" type="number" min="0" /></div>
+        </div>
+        <div class="grid-2-fixed">
+          <div class="field"><label for="edit-status">Status</label><select id="edit-status" class="select"><option value="Paid">Naqad Paid</option><option value="Online">Online</option><option value="Udhar">Udhar</option></select></div>
+          <div class="field"><label for="edit-tid">TID / Ref</label><input id="edit-tid" class="input mono" /></div>
+        </div>
+        <div class="field"><label for="edit-note">Note</label><input id="edit-note" class="input" /></div>
+        <div style="display:flex; gap:8px;">
+          <button type="submit" class="btn btn-primary" style="flex:1;">Update Entry</button>
+          <button type="button" class="btn btn-secondary" data-close="modal-edit-entry">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-settings" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:360px;">
+      <div class="modal-head">
+        <h3>Shop Settings</h3>
+        <button type="button" class="close-btn" data-close="modal-settings">&times;</button>
+      </div>
+      <form id="settings-form" class="stack">
+        <div class="field"><label for="set-shop-name">Dukan ka Naam</label><input id="set-shop-name" class="input" required /></div>
+        <div class="field"><label for="set-load-pct">Default Easyload Commission (%)</label><input id="set-load-pct" class="input tabular" type="number" min="0" max="20" step="0.1" /></div>
+        <div class="field"><label for="set-cash-fee">Cash Fee per Rs. 1,000 (Rs.)</label><input id="set-cash-fee" class="input tabular" type="number" min="0" max="200" step="1" /></div>
+        <div style="display:flex; gap:8px;">
+          <button type="submit" class="btn btn-primary" style="flex:1;">Save</button>
+          <button type="button" class="btn btn-secondary" data-close="modal-settings">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-receipt" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:360px;">
+      <div class="modal-head">
+        <h3>Raseed (Receipt)</h3>
+        <button type="button" class="close-btn" data-close="modal-receipt">&times;</button>
+      </div>
+      <pre id="receipt-text" class="receipt-pre mono"></pre>
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button type="button" id="btn-copy-receipt" class="btn btn-primary" style="flex:1;">Copy (WhatsApp)</button>
+        <button type="button" class="btn btn-secondary" data-close="modal-receipt">Band</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-install" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:400px;">
+      <div class="modal-head">
+        <h3>📲 Mobile App Install Guide</h3>
+        <button type="button" class="close-btn" data-close="modal-install">&times;</button>
+      </div>
+      <div class="stack" style="font-size:13px;">
+        <div id="pwa-diag-box" style="padding:10px 12px; border-radius:10px; background:var(--bg); border:1px solid var(--border); font-size:12px; line-height:1.7;">
+          Check ho raha hai...
+        </div>
+        <div style="font-size:12.5px; color:var(--muted); line-height:1.6;">
+          <div><strong>Android (Chrome):</strong></div>
+          <div>1. Pehle check karein ke upar sarey tick ✅ hain.</div>
+          <div>2. Page par 1-2 dafa tap kar ke 10 second rukein, phir <strong>⋮ Menu → Install and create shortcut → Install</strong> dabayein.</div>
+          <div style="margin-top:6px;"><strong>iPhone (Safari):</strong></div>
+          <div>Share button → <strong>Add to Home Screen</strong> → Add.</div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" id="btn-retry-install" class="btn btn-primary hidden" style="flex:1;">Abhi Install Karein</button>
+          <button type="button" class="btn btn-secondary" data-close="modal-install" style="flex:1;">Samajh Aa Gaya</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden">
+    <span id="toast-msg"></span>
+    <button id="toast-undo" type="button" class="toast-undo hidden">Undo</button>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'asaan_shop_hisab_v1';
+      const THEME_KEY = 'asaan_shop_theme';
+      const NETWORKS = ['Zong', 'Jazz', 'Ufone', 'Telenor'];
+      const CATEGORIES = ['All-in-One', 'Data', 'Call', 'Social', 'SMS'];
+
+      // Theme setup
+      function applyTheme(t) {
+        document.documentElement.classList.toggle('dark', t === 'dark');
+        document.getElementById('btn-theme').textContent = t === 'dark' ? '☀️' : '🌙';
+      }
+      let savedTheme = localStorage.getItem(THEME_KEY) || 'light';
+      applyTheme(savedTheme);
+      document.getElementById('btn-theme').addEventListener('click', () => {
+        savedTheme = savedTheme === 'dark' ? 'light' : 'dark';
+        localStorage.setItem(THEME_KEY, savedTheme);
+        applyTheme(savedTheme);
+      });
+
+      const DEFAULT_PACKAGES = [
+        { id: 'pkg_z1', network: 'Zong', category: 'All-in-One', name: 'Weekly Pro', price: 450, profit: 20, validity: 'Weekly', desc: '40GB Data, 1000 Zong, 100 Other' },
+        { id: 'pkg_z2', network: 'Zong', category: 'All-in-One', name: 'Monthly Pro Plus', price: 1500, profit: 50, validity: 'Monthly', desc: '60GB Data, 10000 Zong, 600 Other' },
+        { id: 'pkg_z3', network: 'Zong', category: 'Data', name: 'Weekly Digital Max', price: 320, profit: 15, validity: 'Weekly', desc: '25GB Data + YouTube' },
+        { id: 'pkg_z4', network: 'Zong', category: 'Call', name: 'Weekly Shandaar', price: 180, profit: 10, validity: 'Weekly', desc: '1000 Zong Mins, 50 Other Mins' },
+        { id: 'pkg_z5', network: 'Zong', category: 'Social', name: 'Monthly WhatsApp Plus', price: 180, profit: 10, validity: 'Monthly', desc: '5GB WhatsApp & IMO' },
+        { id: 'pkg_z6', network: 'Zong', category: 'SMS', name: 'Monthly SMS Bundle', price: 120, profit: 8, validity: 'Monthly', desc: '10000 SMS + 1GB WhatsApp' },
+        { id: 'pkg_j1', network: 'Jazz', category: 'All-in-One', name: 'Weekly Super Duper', price: 430, profit: 20, validity: 'Weekly', desc: '12GB Data, 1500 Jazz, 150 Other' },
+        { id: 'pkg_j2', network: 'Jazz', category: 'All-in-One', name: 'Monthly Super Duper Card', price: 1250, profit: 45, validity: 'Monthly', desc: '25GB Data, 3000 Jazz, 300 Other' },
+        { id: 'pkg_j3', network: 'Jazz', category: 'Data', name: 'Weekly Mega Plus', price: 390, profit: 18, validity: 'Weekly', desc: '35GB All-Time Data' },
+        { id: 'pkg_j4', network: 'Jazz', category: 'Call', name: 'Weekly All-Net', price: 240, profit: 12, validity: 'Weekly', desc: '1000 Jazz, 100 Other Mins' },
+        { id: 'pkg_j5', network: 'Jazz', category: 'Social', name: 'Monthly Social Plus', price: 250, profit: 12, validity: 'Monthly', desc: '10GB Facebook, WhatsApp, TikTok' },
+        { id: 'pkg_j6', network: 'Jazz', category: 'SMS', name: 'Monthly SMS Offer', price: 100, profit: 8, validity: 'Monthly', desc: '12000 SMS All Networks' },
+        { id: 'pkg_u1', network: 'Ufone', category: 'All-in-One', name: 'Super Card Gold', price: 1350, profit: 50, validity: 'Monthly', desc: '25GB Data, Unlimited Ufone, 600 Other' },
+        { id: 'pkg_u2', network: 'Ufone', category: 'All-in-One', name: 'Sab Se Bari Offer', price: 380, profit: 18, validity: 'Weekly', desc: '10GB Data, 5000 Ufone, 100 Other' },
+        { id: 'pkg_u3', network: 'Ufone', category: 'Data', name: 'Weekly Internet Max', price: 330, profit: 15, validity: 'Weekly', desc: '20GB High Speed Data' },
+        { id: 'pkg_u4', network: 'Ufone', category: 'Call', name: 'Asli Chappar Phaar', price: 200, profit: 10, validity: 'Weekly', desc: '1000 Ufone Mins, 100MB' },
+        { id: 'pkg_u5', network: 'Ufone', category: 'Social', name: 'Monthly Social Hero', price: 220, profit: 10, validity: 'Monthly', desc: '12GB WhatsApp & Facebook' },
+        { id: 'pkg_t1', network: 'Telenor', category: 'All-in-One', name: 'EasyCard 1000', price: 1000, profit: 40, validity: 'Monthly', desc: '18GB Data, 3000 Telenor, 300 Other' },
+        { id: 'pkg_t2', network: 'Telenor', category: 'All-in-One', name: 'Weekly EasyCard', price: 340, profit: 15, validity: 'Weekly', desc: '10GB Data, 1000 Telenor, 100 Other' },
+        { id: 'pkg_t3', network: 'Telenor', category: 'Data', name: 'Weekly Ultra Plus', price: 420, profit: 20, validity: 'Weekly', desc: '40GB Data (All Time)' },
+        { id: 'pkg_t4', network: 'Telenor', category: 'Call', name: 'Haftawar Sahulat', price: 220, profit: 12, validity: 'Weekly', desc: '1000 Telenor, 100 Other Mins' },
+        { id: 'pkg_t5', network: 'Telenor', category: 'Social', name: 'Monthly Social Extreme', price: 200, profit: 10, validity: 'Monthly', desc: '10GB WhatsApp, FB, YouTube' }
+      ];
+
+      const pad = n => String(n).padStart(2, '0');
+      const toLocalDateStr = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+      const getTodayStr = () => toLocalDateStr(new Date());
+      const getYesterdayStr = () => { const d = new Date(); d.setDate(d.getDate() - 1); return toLocalDateStr(d); };
+      const formatPKR = n => 'Rs. ' + Math.round(Number(n) || 0).toLocaleString('en-PK');
+      const formatTime12 = iso => new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+      const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const netClass = net => ({ Zong: 'net-zong', Jazz: 'net-jazz', Ufone: 'net-ufone', Telenor: 'net-telenor' }[net] || 'net-cash');
+
+      function formatDisplayDate(dateStr) {
+        const parts = dateStr.split('-').map(Number);
+        const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+        const formatted = dt.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+        if (dateStr === getTodayStr()) return 'Aaj — ' + formatted;
+        if (dateStr === getYesterdayStr()) return 'Kal — ' + formatted;
+        return formatted;
+      }
+
+      function detectNetworkFromPhone(phone) {
+        const d = phone.replace(/\D/g, '');
+        if (d.length < 3) return null;
+        const p = d.slice(0, 3);
+        if (p === '031') return 'Zong';
+        if (p === '030' || p === '032') return 'Jazz';
+        if (p === '033') return 'Ufone';
+        if (p === '034') return 'Telenor';
+        return null;
+      }
+
+      function createSampleEntries() {
+        const now = new Date();
+        const today = getTodayStr();
+        const yestDate = new Date(now.getTime() - 86400000);
+        const yest = toLocalDateStr(yestDate);
+        const ts = (b, h, m) => new Date(b.getFullYear(), b.getMonth(), b.getDate(), h, m, 0).toISOString();
+        return [
+          { id: 'e_s1', serial: 101, service: 'easyload', network: 'Jazz', category: 'Easyload', title: 'Jazz Easyload', phone: '0301-4589210', customer: 'Bilal', amount: 300, profit: 8, status: 'Paid', tid: '', note: '', date: yest, createdAt: ts(yestDate, 10, 15), sample: true },
+          { id: 'e_s2', serial: 102, service: 'package', network: 'Zong', category: 'All-in-One', title: 'Weekly Pro', phone: '0313-7745120', customer: 'Kashif', amount: 450, profit: 20, status: 'Paid', tid: '', note: 'Weekly', date: yest, createdAt: ts(yestDate, 13, 40), sample: true },
+          { id: 'e_s3', serial: 103, service: 'cash', network: 'EasyPaisa', category: 'Cash Send', title: 'EasyPaisa — Cash Send', phone: '0345-6120987', customer: 'Tariq Bhai', amount: 10000, profit: 150, status: 'Paid', tid: 'EP-8841290', note: 'Ghar bheja', date: yest, createdAt: ts(yestDate, 16, 20), sample: true },
+          { id: 'e_s4', serial: 104, service: 'package', network: 'Ufone', category: 'All-in-One', title: 'Super Card Gold', phone: '0333-5201441', customer: 'Usman', amount: 1350, profit: 50, status: 'Udhar', tid: '', note: 'Kal dega', date: yest, createdAt: ts(yestDate, 19, 5), sample: true },
+          { id: 'e_s5', serial: 105, service: 'easyload', network: 'Telenor', category: 'Easyload', title: 'Telenor Easyload', phone: '0342-9981234', customer: '', amount: 500, profit: 13, status: 'Paid', tid: '', note: '', date: today, createdAt: ts(now, 9, 25), sample: true },
+          { id: 'e_s6', serial: 106, service: 'cash', network: 'JazzCash', category: 'Cash Withdraw', title: 'JazzCash — Cash Withdraw', phone: '0300-8876543', customer: 'Hamza', amount: 5000, profit: 100, status: 'Paid', tid: 'JC-3391042', note: '', date: today, createdAt: ts(now, 10, 48), sample: true },
+          { id: 'e_s7', serial: 107, service: 'package', network: 'Jazz', category: 'Data', title: 'Weekly Mega Plus', phone: '0321-4455667', customer: 'Zain', amount: 390, profit: 18, status: 'Online', tid: '', note: 'EasyPaisa aaya', date: today, createdAt: ts(now, 12, 10), sample: true },
+          { id: 'e_s8', serial: 108, service: 'package', network: 'Zong', category: 'Social', title: 'Monthly WhatsApp Plus', phone: '0315-2233445', customer: 'Faisal', amount: 180, profit: 10, status: 'Udhar', tid: '', note: 'Shaam ko', date: today, createdAt: ts(now, 13, 32), sample: true }
+        ];
+      }
+
+      const defaultState = () => ({
+        settings: { shopName: 'Asaan Mobile Shop', easyloadPct: 2.5, cashFeePer1000: 15 },
+        nextSerial: 109,
+        packages: DEFAULT_PACKAGES.slice(),
+        entries: createSampleEntries(),
+        hasSample: true
+      });
+
+      let state;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && Array.isArray(p.entries) && Array.isArray(p.packages)) state = p;
+        }
+      } catch (e) {}
+      if (!state) state = defaultState();
+      const saveState = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} };
+
+      const ui = { activeTab: 'entry', service: 'package', network: 'Zong', entryCatFilter: 'all', cashType: 'Cash Send', status: 'Paid', pkgFilterNet: 'all', undoSnapshot: null };
+
+      let toastTimer = null;
+      function showToast(msg, allowUndo) {
+        const el = document.getElementById('toast');
+        document.getElementById('toast-msg').textContent = msg;
+        document.getElementById('toast-undo').classList.toggle('hidden', !allowUndo);
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), allowUndo ? 5000 : 2800);
+      }
+      document.getElementById('toast-undo').addEventListener('click', () => {
+        if (!ui.undoSnapshot) return;
+        state.entries = ui.undoSnapshot.entries;
+        state.nextSerial = ui.undoSnapshot.nextSerial;
+        ui.undoSnapshot = null;
+        saveState(); renderAll(); showToast('Entry wapis aa gayi!', false);
+      });
+
+      function updateClock() {
+        const now = new Date();
+        document.getElementById('live-date').textContent = now.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+        document.getElementById('live-clock').textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+      }
+      updateClock(); setInterval(updateClock, 1000);
+
+      function switchTab(tab) {
+        ui.activeTab = tab;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'panel-' + tab));
+        if (tab === 'history') renderHistory();
+        if (tab === 'packages') renderPackagesManager();
+        if (tab === 'reports') renderReports();
+      }
+      document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      document.getElementById('btn-view-all-history').addEventListener('click', () => switchTab('history'));
+      document.getElementById('kpi-udhar-card').addEventListener('click', () => {
+        document.getElementById('filter-status').value = 'Udhar';
+        document.getElementById('filter-date').value = 'all';
+        document.getElementById('filter-service').value = 'all';
+        document.getElementById('filter-network').value = 'all';
+        document.getElementById('filter-category').value = 'all';
+        document.getElementById('filter-search').value = '';
+        switchTab('history');
+      });
+
+      function updateEntryFormUI() {
+        document.querySelectorAll('.svc-btn').forEach(b => b.classList.toggle('active', b.dataset.service === ui.service));
+        document.querySelectorAll('.net-btn').forEach(b => b.classList.toggle('active', b.dataset.network === ui.network));
+        document.querySelectorAll('.cashtype-btn').forEach(b => b.classList.toggle('btn-primary', b.dataset.cashtype === ui.cashType));
+        document.querySelectorAll('.status-btn').forEach(b => {
+          b.classList.remove('active', 'active-udhar');
+          if (b.dataset.status === ui.status) b.classList.add(ui.status === 'Udhar' ? 'active-udhar' : 'active');
+        });
+        document.getElementById('customer-req-hint').textContent = ui.status === 'Udhar' ? '(Zaroori *)' : '(Optional)';
+        document.getElementById('section-network').classList.toggle('hidden', ui.service === 'cash');
+        document.getElementById('section-package').classList.toggle('hidden', ui.service !== 'package');
+        document.getElementById('section-cash').classList.toggle('hidden', ui.service !== 'cash');
+        if (ui.service === 'package') { renderEntryCatChips(); renderEntryPackageSelect(); }
+        renderQuickAmounts();
+        document.getElementById('form-serial-preview').textContent = 'Next #' + state.nextSerial;
+      }
+      document.querySelectorAll('.svc-btn').forEach(b => b.addEventListener('click', () => { ui.service = b.dataset.service; document.getElementById('entry-amount').value = ''; document.getElementById('entry-profit').value = ''; updateEntryFormUI(); }));
+      document.querySelectorAll('.net-btn').forEach(b => b.addEventListener('click', () => { ui.network = b.dataset.network; ui.entryCatFilter = 'all'; updateEntryFormUI(); }));
+      document.querySelectorAll('.cashtype-btn').forEach(b => b.addEventListener('click', () => { ui.cashType = b.dataset.cashtype; updateEntryFormUI(); }));
+      document.querySelectorAll('.status-btn').forEach(b => b.addEventListener('click', () => { ui.status = b.dataset.status; updateEntryFormUI(); }));
+
+      function renderEntryCatChips() {
+        const el = document.getElementById('entry-cat-chips');
+        el.innerHTML = ['all'].concat(CATEGORIES).map(c => `<button type="button" class="chip ${ui.entryCatFilter === c ? 'active' : ''}" data-cat="${esc(c)}">${c === 'all' ? 'All' : esc(c)}</button>`).join('');
+        el.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { ui.entryCatFilter = b.dataset.cat; renderEntryCatChips(); renderEntryPackageSelect(); }));
+      }
+      function renderEntryPackageSelect(keepId) {
+        const sel = document.getElementById('entry-package-select');
+        const list = state.packages.filter(p => p.network === ui.network && (ui.entryCatFilter === 'all' || p.category === ui.entryCatFilter));
+        sel.innerHTML = list.map(p => `<option value="${esc(p.id)}">${esc(p.name)} (${esc(p.category)} • ${esc(p.validity)}) — Rs. ${p.price}</option>`).join('') + `<option value="__custom__">✏️ Custom Package Likhein...</option>`;
+        if (keepId && list.some(p => p.id === keepId)) sel.value = keepId;
+        applySelectedPackageDefaults();
+      }
+      function applySelectedPackageDefaults() {
+        const sel = document.getElementById('entry-package-select');
+        const custom = sel.value === '__custom__';
+        document.getElementById('custom-pkg-wrap').classList.toggle('hidden', !custom);
+        if (!custom) {
+          const pkg = state.packages.find(p => p.id === sel.value);
+          if (pkg) { document.getElementById('entry-amount').value = pkg.price; document.getElementById('entry-profit').value = pkg.profit || 0; }
+        }
+      }
+      document.getElementById('entry-package-select').addEventListener('change', applySelectedPackageDefaults);
+
+      function renderQuickAmounts() {
+        const el = document.getElementById('quick-amount-chips');
+        if (ui.service === 'package') { el.innerHTML = ''; return; }
+        const list = ui.service === 'easyload' ? [100, 150, 200, 300, 500, 1000] : [500, 1000, 2000, 5000, 10000, 20000];
+        el.innerHTML = list.map(a => `<button type="button" class="amt-chip tabular" data-amt="${a}">Rs. ${a.toLocaleString()}</button>`).join('');
+        el.querySelectorAll('.amt-chip').forEach(b => b.addEventListener('click', () => { document.getElementById('entry-amount').value = b.dataset.amt; autoCalcProfit(); }));
+      }
+      function autoCalcProfit() {
+        const amt = Number(document.getElementById('entry-amount').value) || 0;
+        if (amt <= 0) return;
+        if (ui.service === 'easyload') document.getElementById('entry-profit').value = Math.round(amt * (Number(state.settings.easyloadPct) || 0) / 100);
+        else if (ui.service === 'cash') document.getElementById('entry-profit').value = Math.round((amt / 1000) * (Number(state.settings.cashFeePer1000) || 0));
+      }
+      document.getElementById('entry-amount').addEventListener('input', autoCalcProfit);
+
+      document.getElementById('entry-phone').addEventListener('input', function () {
+        const det = detectNetworkFromPhone(this.value);
+        const hint = document.getElementById('network-detect-hint');
+        if (ui.service !== 'cash' && det) {
+          hint.innerHTML = det === ui.network ? `Auto: <strong>${det}</strong>` : `${det} lagta hai — <button type="button" id="sw-net" class="link-btn">Badlein</button>`;
+          const sw = document.getElementById('sw-net');
+          if (sw) sw.addEventListener('click', () => { ui.network = det; updateEntryFormUI(); });
+        } else hint.textContent = '';
+      });
+
+      function resetEntryForm() {
+        ['entry-phone', 'entry-customer', 'entry-amount', 'entry-profit', 'entry-tid', 'entry-note', 'entry-custom-pkg-name'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('network-detect-hint').textContent = '';
+        document.getElementById('form-error').classList.add('hidden');
+        ui.status = 'Paid';
+        updateEntryFormUI();
+      }
+      document.getElementById('btn-reset-form').addEventListener('click', resetEntryForm);
+
+      document.getElementById('entry-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const err = document.getElementById('form-error'); err.classList.add('hidden');
+        const phone = document.getElementById('entry-phone').value.trim();
+        const customer = document.getElementById('entry-customer').value.trim();
+        const amount = Math.round(Number(document.getElementById('entry-amount').value) || 0);
+        const profit = Math.round(Number(document.getElementById('entry-profit').value) || 0);
+        const note = document.getElementById('entry-note').value.trim();
+        const tid = document.getElementById('entry-tid').value.trim();
+        if (phone.replace(/\D/g, '').length < 7) { err.textContent = 'Sahi mobile / account number likhein.'; err.classList.remove('hidden'); return; }
+        if (amount <= 0) { err.textContent = 'Amount 0 se zyada honi chahiye.'; err.classList.remove('hidden'); return; }
+        if (ui.status === 'Udhar' && !customer) { err.textContent = 'Udhar ke liye Customer Naam zaroori hai.'; err.classList.remove('hidden'); return; }
+
+        let network = ui.network, category = 'Easyload', title = ui.network + ' Easyload';
+        if (ui.service === 'package') {
+          const val = document.getElementById('entry-package-select').value;
+          if (val === '__custom__') {
+            const cn = document.getElementById('entry-custom-pkg-name').value.trim();
+            if (!cn) { err.textContent = 'Custom package ka naam likhein.'; err.classList.remove('hidden'); return; }
+            category = document.getElementById('entry-custom-pkg-cat').value; title = cn;
+          } else {
+            const p = state.packages.find(x => x.id === val);
+            if (p) { category = p.category; title = p.name; }
+          }
+        } else if (ui.service === 'cash') {
+          network = document.getElementById('entry-cash-channel').value;
+          category = ui.cashType; title = network + ' — ' + ui.cashType;
+        }
+        const now = new Date();
+        const entry = {
+          id: 'e_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          serial: state.nextSerial++, service: ui.service, network, category, title, phone, customer, amount, profit,
+          status: ui.status, tid: ui.service === 'cash' ? tid : '', note, date: toLocalDateStr(now), createdAt: now.toISOString()
+        };
+        state.entries.push(entry); saveState(); resetEntryForm(); renderAll();
+        showToast(`#${entry.serial} save ho gayi! (${formatPKR(entry.amount)})`, false);
+      });
+
+      function renderKPIs() {
+        document.getElementById('shop-title').textContent = state.settings.shopName || 'Asaan Shop Hisab';
+        document.getElementById('sample-banner').classList.toggle('hidden', !state.hasSample);
+        const today = getTodayStr();
+        const list = state.entries.filter(e => e.date === today);
+        let total = 0, profit = 0, pkgCnt = 0, loadCnt = 0, cashCnt = 0, cashIn = 0, cashOut = 0;
+        list.forEach(e => {
+          total += Number(e.amount) || 0; profit += Number(e.profit) || 0;
+          if (e.service === 'package') pkgCnt++;
+          else if (e.service === 'easyload') loadCnt++;
+          else if (e.service === 'cash') { cashCnt++; if (e.category === 'Cash Withdraw') cashOut += Number(e.amount) || 0; else cashIn += Number(e.amount) || 0; }
+        });
+        const udhar = state.entries.filter(e => e.status === 'Udhar');
+        document.getElementById('kpi-total').textContent = formatPKR(total);
+        document.getElementById('kpi-count').textContent = list.length + ' entries';
+        document.getElementById('kpi-breakdown').textContent = `Pkg: ${pkgCnt} • Load: ${loadCnt} • Cash: ${cashCnt}`;
+        document.getElementById('kpi-profit').textContent = formatPKR(profit);
+        document.getElementById('kpi-cash').textContent = formatPKR(cashIn + cashOut);
+        document.getElementById('kpi-cash-sub').textContent = `Send/In: ${formatPKR(cashIn)} • Out: ${formatPKR(cashOut)}`;
+        document.getElementById('kpi-udhar').textContent = formatPKR(udhar.reduce((s, e) => s + (Number(e.amount) || 0), 0));
+        document.getElementById('kpi-udhar-count').textContent = udhar.length + ' pending';
+        document.getElementById('nav-history-badge').textContent = state.entries.length;
+      }
+
+      function entryCardHTML(e, compact) {
+        const stCls = e.status === 'Udhar' ? 'tag-udhar' : e.status === 'Online' ? 'tag-online' : 'tag-paid';
+        const svc = e.service === 'package' ? e.category : e.service === 'easyload' ? 'Easyload' : 'Cash';
+        const meta = [`<span class="mono">${esc(e.phone)}</span>`, e.customer ? esc(e.customer) : '', e.tid ? `TID: ${esc(e.tid)}` : '', e.note ? esc(e.note) : ''].filter(Boolean).join(' • ');
+        return `<article class="entry-item">
+          <div class="entry-row">
+            <div style="min-width:0; flex:1;">
+              <div class="entry-badges">
+                <span class="mono text-muted" style="font-size:12px; font-weight:600;">#${esc(e.serial)}</span>
+                <span class="net-badge ${netClass(e.network)}">${esc(e.network)}</span>
+                <span class="tag">${esc(svc)}</span>
+                <span class="tag ${stCls}">${esc(e.status)}</span>
+              </div>
+              <div class="entry-title truncate">${esc(e.title)}</div>
+              <div class="entry-meta truncate">${meta}</div>
+            </div>
+            <div class="entry-amt">
+              <div class="entry-amt-val tabular">${formatPKR(e.amount)}</div>
+              <div class="text-success tabular" style="font-size:12px;">${e.profit ? '+' + formatPKR(e.profit) : '—'}</div>
+              <div class="text-muted tabular" style="font-size:11.5px;">${formatTime12(e.createdAt)}</div>
+            </div>
+          </div>
+          ${compact ? '' : `<div class="entry-actions">
+            ${e.status === 'Udhar' ? `<button type="button" class="btn btn-sm entry-act" style="color:var(--success); background:var(--success-bg); border-color:transparent; font-weight:600;" data-action="mark-paid" data-id="${esc(e.id)}">✓ Paid</button>` : ''}
+            <button type="button" class="btn btn-sm entry-act" data-action="receipt" data-id="${esc(e.id)}">Raseed</button>
+            <button type="button" class="btn btn-sm entry-act" data-action="repeat" data-id="${esc(e.id)}">Dobara</button>
+            <button type="button" class="btn btn-sm entry-act" data-action="edit" data-id="${esc(e.id)}">Edit</button>
+            <button type="button" class="btn btn-sm btn-danger entry-act" data-action="delete" data-id="${esc(e.id)}">Delete</button>
+          </div>`}
+        </article>`;
+      }
+
+      function renderRecentEntries() {
+        const el = document.getElementById('recent-entries-list');
+        const sorted = state.entries.slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 6);
+        el.innerHTML = sorted.length ? sorted.map(e => entryCardHTML(e, true)).join('') : `<div class="text-muted" style="text-align:center; padding:24px 0; font-size:12.5px;">Abhi koi entry nahi hai.</div>`;
+      }
+
+      function getFilteredEntries() {
+        const q = document.getElementById('filter-search').value.trim().toLowerCase();
+        const fd = document.getElementById('filter-date').value;
+        const fcd = document.getElementById('filter-custom-date').value;
+        const fs = document.getElementById('filter-service').value;
+        const fn = document.getElementById('filter-network').value;
+        const fc = document.getElementById('filter-category').value;
+        const fst = document.getElementById('filter-status').value;
+        const today = getTodayStr(), yest = getYesterdayStr(), now = new Date();
+        const sevenStr = toLocalDateStr(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6));
+        const monthPre = today.slice(0, 7);
+        return state.entries.filter(e => {
+          if (fd === 'today' && e.date !== today) return false;
+          if (fd === 'yesterday' && e.date !== yest) return false;
+          if (fd === '7days' && e.date < sevenStr) return false;
+          if (fd === 'month' && !e.date.startsWith(monthPre)) return false;
+          if (fd === 'custom' && fcd && e.date !== fcd) return false;
+          if (fs !== 'all' && e.service !== fs) return false;
+          if (fn !== 'all' && e.network !== fn) return false;
+          if (fc !== 'all' && e.category !== fc) return false;
+          if (fst !== 'all' && e.status !== fst) return false;
+          if (q && !`${e.serial} #${e.serial} ${e.phone} ${e.customer} ${e.title} ${e.network} ${e.category} ${e.tid} ${e.note}`.toLowerCase().includes(q)) return false;
+          return true;
+        }).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      }
+
+      function renderHistory() {
+        const list = getFilteredEntries();
+        const hasF = document.getElementById('filter-search').value.trim() || ['filter-date', 'filter-service', 'filter-network', 'filter-category', 'filter-status'].some(id => document.getElementById(id).value !== 'all');
+        document.getElementById('btn-reset-filters').classList.toggle('hidden', !hasF);
+        document.getElementById('history-summary-text').textContent = `${list.length} entries • Total: ${formatPKR(list.reduce((s, e) => s + (Number(e.amount) || 0), 0))} • Munafa: ${formatPKR(list.reduce((s, e) => s + (Number(e.profit) || 0), 0))}`;
+        const el = document.getElementById('history-list');
+        if (!list.length) { el.innerHTML = `<div class="card text-muted" style="text-align:center;">Koi record nahi mila.</div>`; return; }
+        const groups = {};
+        list.forEach(e => { (groups[e.date] = groups[e.date] || []).push(e); });
+        el.innerHTML = Object.keys(groups).sort((a, b) => b.localeCompare(a)).map(date => {
+          const items = groups[date];
+          return `<div class="group-card">
+            <div class="group-head">
+              <strong>${esc(formatDisplayDate(date))}</strong>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                <span class="text-muted tabular">${items.length} entries • Sale: <strong style="color:var(--text);">${formatPKR(items.reduce((s, e) => s + (Number(e.amount) || 0), 0))}</strong> • Munafa: <strong class="text-success">${formatPKR(items.reduce((s, e) => s + (Number(e.profit) || 0), 0))}</strong></span>
+                <button type="button" class="btn btn-sm btn-danger day-del-btn" data-date="${esc(date)}" title="Is din ki tamam entries delete karein">Is Din Clear</button>
+              </div>
+            </div>
+            <div class="group-body">${items.map(e => entryCardHTML(e, false)).join('')}</div>
+          </div>`;
+        }).join('');
+        el.querySelectorAll('.day-del-btn').forEach(btn => btn.addEventListener('click', () => {
+          const targetDate = btn.dataset.date;
+          const dayItems = state.entries.filter(e => e.date === targetDate);
+          if (!dayItems.length) return;
+          const udharCnt = dayItems.filter(e => e.status === 'Udhar').length;
+          const udharNote = udharCnt ? `\n(Khabardar: Is mein ${udharCnt} pending Udhar ${udharCnt === 1 ? 'entry' : 'entries'} bhi hain!)` : '';
+          if (!confirm(`${formatDisplayDate(targetDate)} ki tamam ${dayItems.length} entries delete karein?${udharNote}`)) return;
+          ui.undoSnapshot = { entries: state.entries.slice(), nextSerial: state.nextSerial };
+          state.entries = state.entries.filter(e => e.date !== targetDate);
+          saveState(); renderAll();
+          showToast(`${formatDisplayDate(targetDate)} ki ${dayItems.length} entries delete ho gayi.`, true);
+        }));
+        el.querySelectorAll('.entry-act').forEach(btn => btn.addEventListener('click', () => {
+          const entry = state.entries.find(x => x.id === btn.dataset.id);
+          if (!entry) return;
+          const act = btn.dataset.action;
+          if (act === 'mark-paid') { entry.status = 'Paid'; saveState(); renderAll(); showToast(`#${entry.serial} Paid mark ho gayi!`, false); }
+          else if (act === 'delete') { ui.undoSnapshot = { entries: state.entries.slice(), nextSerial: state.nextSerial }; state.entries = state.entries.filter(x => x.id !== entry.id); saveState(); renderAll(); showToast(`#${entry.serial} delete ho gayi.`, true); }
+          else if (act === 'edit') openEditEntryModal(entry);
+          else if (act === 'receipt') openReceiptModal(entry);
+          else if (act === 'repeat') {
+            ui.service = entry.service;
+            if (entry.service !== 'cash') ui.network = entry.network;
+            else { ui.cashType = entry.category; document.getElementById('entry-cash-channel').value = entry.network; }
+            updateEntryFormUI();
+            document.getElementById('entry-phone').value = entry.phone;
+            document.getElementById('entry-customer').value = entry.customer || '';
+            document.getElementById('entry-amount').value = entry.amount;
+            document.getElementById('entry-profit').value = entry.profit || 0;
+            if (entry.service === 'package') {
+              const m = state.packages.find(p => p.network === entry.network && p.name === entry.title);
+              if (m) renderEntryPackageSelect(m.id);
+              else { document.getElementById('entry-package-select').value = '__custom__'; applySelectedPackageDefaults(); document.getElementById('entry-custom-pkg-name').value = entry.title; }
+            }
+            switchTab('entry'); showToast('Details bhar di gayi hain!', false);
+          }
+        }));
+      }
+
+      ['filter-search', 'filter-date', 'filter-service', 'filter-network', 'filter-category', 'filter-status', 'filter-custom-date'].forEach(id => {
+        document.getElementById(id).addEventListener(id === 'filter-search' ? 'input' : 'change', () => {
+          document.getElementById('filter-custom-date-wrap').classList.toggle('hidden', document.getElementById('filter-date').value !== 'custom');
+          renderHistory();
+        });
+      });
+      document.getElementById('btn-reset-filters').addEventListener('click', () => {
+        document.getElementById('filter-search').value = '';
+        ['filter-date', 'filter-service', 'filter-network', 'filter-category', 'filter-status'].forEach(id => document.getElementById(id).value = 'all');
+        document.getElementById('filter-custom-date-wrap').classList.add('hidden');
+        renderHistory();
+      });
+
+      function renderPackagesManager() {
+        const netBar = document.getElementById('pkg-net-filter');
+        netBar.innerHTML = ['all'].concat(NETWORKS).map(n => `<button type="button" class="chip ${ui.pkgFilterNet === n ? 'active' : ''}" data-net="${esc(n)}">${n === 'all' ? 'All Networks' : esc(n)}</button>`).join('');
+        netBar.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { ui.pkgFilterNet = b.dataset.net; renderPackagesManager(); }));
+        const cat = document.getElementById('pkg-cat-filter').value;
+        const list = state.packages.filter(p => (ui.pkgFilterNet === 'all' || p.network === ui.pkgFilterNet) && (cat === 'all' || p.category === cat));
+        const grid = document.getElementById('packages-grid');
+        grid.innerHTML = list.length ? list.map(p => `<div class="card" style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+          <div>
+            <div class="row-between" style="margin-bottom:6px;"><span class="net-badge ${netClass(p.network)}">${esc(p.network)}</span><span class="text-muted" style="font-size:12px;">${esc(p.category)} • ${esc(p.validity)}</span></div>
+            <div style="font-weight:700;">${esc(p.name)}</div>
+            ${p.desc ? `<div class="text-muted" style="font-size:12px; margin-top:2px;">${esc(p.desc)}</div>` : ''}
+          </div>
+          <div class="row-between" style="padding-top:10px; border-top:1px solid var(--border);">
+            <div><strong class="tabular">${formatPKR(p.price)}</strong><div class="text-success tabular" style="font-size:12px;">Munafa: ${formatPKR(p.profit || 0)}</div></div>
+            <div style="display:flex; gap:5px;">
+              <button type="button" class="btn btn-primary btn-sm pkg-use" data-id="${esc(p.id)}">Use</button>
+              <button type="button" class="btn btn-secondary btn-sm pkg-edit" data-id="${esc(p.id)}">Edit</button>
+              <button type="button" class="btn btn-sm btn-danger pkg-del" data-id="${esc(p.id)}">Del</button>
+            </div>
+          </div>
+        </div>`).join('') : `<div class="card text-muted" style="grid-column:1/-1; text-align:center;">Koi package nahi mila.</div>`;
+        grid.querySelectorAll('.pkg-use').forEach(b => b.addEventListener('click', () => {
+          const p = state.packages.find(x => x.id === b.dataset.id); if (!p) return;
+          ui.service = 'package'; ui.network = p.network; ui.entryCatFilter = 'all'; switchTab('entry'); updateEntryFormUI(); renderEntryPackageSelect(p.id);
+        }));
+        grid.querySelectorAll('.pkg-edit').forEach(b => b.addEventListener('click', () => openPackageModal(state.packages.find(x => x.id === b.dataset.id))));
+        grid.querySelectorAll('.pkg-del').forEach(b => b.addEventListener('click', () => { state.packages = state.packages.filter(x => x.id !== b.dataset.id); saveState(); renderPackagesManager(); updateEntryFormUI(); showToast('Package delete ho gaya.', false); }));
+      }
+      document.getElementById('pkg-cat-filter').addEventListener('change', renderPackagesManager);
+
+      function renderReports() {
+        const range = document.getElementById('report-range').value;
+        const customWrap = document.getElementById('report-custom-date-wrap');
+        const customInput = document.getElementById('report-custom-date');
+        const isCustom = range === 'custom';
+        customWrap.classList.toggle('hidden', !isCustom);
+        if (isCustom && !customInput.value) customInput.value = getTodayStr();
+
+        const today = getTodayStr(), yest = getYesterdayStr(), now = new Date();
+        const sevenStr = toLocalDateStr(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6));
+        const customDate = customInput.value;
+        const list = state.entries.filter(e =>
+          range === 'today' ? e.date === today :
+          range === 'yesterday' ? e.date === yest :
+          range === '7days' ? e.date >= sevenStr :
+          range === 'month' ? e.date.startsWith(today.slice(0, 7)) :
+          range === 'custom' ? (customDate ? e.date === customDate : true) :
+          true
+        );
+        const totalAmt = list.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const totalProfit = list.reduce((s, e) => s + (Number(e.profit) || 0), 0);
+        const label = range === 'custom' && customDate ? formatDisplayDate(customDate) : document.getElementById('report-range').selectedOptions[0].textContent;
+        document.getElementById('report-summary-line').innerHTML = `${esc(label)} • <strong>${list.length}</strong> entries • Total Sale: <strong style="color:var(--text);">${formatPKR(totalAmt)}</strong> • Munafa: <strong class="text-success">${formatPKR(totalProfit)}</strong>`;
+        const nt = {}; NETWORKS.forEach(n => nt[n] = { a: 0, p: 0, c: 0 });
+        list.forEach(e => { if (nt[e.network]) { nt[e.network].a += Number(e.amount) || 0; nt[e.network].p += Number(e.profit) || 0; nt[e.network].c++; } });
+        const maxN = Math.max(1, ...NETWORKS.map(n => nt[n].a));
+        document.getElementById('report-networks').innerHTML = NETWORKS.map(n => `<div class="${netClass(n)}">
+          <div class="row-between" style="font-size:12.5px; margin-bottom:4px;"><span><span class="net-dot" style="margin-right:6px;"></span>${n} <span class="text-muted">(${nt[n].c})</span></span><strong class="tabular">${formatPKR(nt[n].a)} <span class="text-success" style="font-weight:500;">(+${formatPKR(nt[n].p)})</span></strong></div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${Math.round(nt[n].a / maxN * 100)}%;"></div></div>
+        </div>`).join('');
+        const svcs = [['package', 'Packages'], ['easyload', 'Easyload'], ['cash', 'Cash In/Out']].map(([k, lbl]) => {
+          const items = list.filter(e => e.service === k);
+          return { lbl, c: items.length, a: items.reduce((s, e) => s + (Number(e.amount) || 0), 0), p: items.reduce((s, e) => s + (Number(e.profit) || 0), 0) };
+        });
+        const maxS = Math.max(1, ...svcs.map(s => s.a));
+        document.getElementById('report-services').innerHTML = svcs.map(s => `<div>
+          <div class="row-between" style="font-size:12.5px; margin-bottom:4px;"><span>${s.lbl} <span class="text-muted">(${s.c})</span></span><strong class="tabular">${formatPKR(s.a)} <span class="text-success" style="font-weight:500;">(+${formatPKR(s.p)})</span></strong></div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${Math.round(s.a / maxS * 100)}%;"></div></div>
+        </div>`).join('');
+        const udhar = state.entries.filter(e => e.status === 'Udhar').sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        document.getElementById('report-udhar-total').textContent = formatPKR(udhar.reduce((s, e) => s + (Number(e.amount) || 0), 0));
+        const uw = document.getElementById('report-udhar-list');
+        uw.innerHTML = udhar.length ? udhar.map(e => `<div class="entry-item" style="flex-direction:row; align-items:center; justify-content:space-between;">
+          <div style="min-width:0;"><div style="font-weight:600;">${esc(e.customer || 'Customer')} <span class="mono text-muted" style="font-weight:400;">${esc(e.phone)}</span></div><div class="text-muted" style="font-size:12px;">#${e.serial} • ${esc(e.title)} • ${esc(formatDisplayDate(e.date))}</div></div>
+          <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;"><strong class="text-warning tabular">${formatPKR(e.amount)}</strong><button type="button" class="btn btn-sm u-paid" data-id="${esc(e.id)}" style="background:var(--success-bg); color:var(--success); border-color:transparent;">Paid</button></div>
+        </div>`).join('') : `<div class="text-muted" style="font-size:12.5px;">MaashaAllah! Koi udhar baqi nahi.</div>`;
+        uw.querySelectorAll('.u-paid').forEach(b => b.addEventListener('click', () => {
+          const t = state.entries.find(x => x.id === b.dataset.id); if (t) { t.status = 'Paid'; saveState(); renderAll(); showToast('Paid mark ho gaya!', false); }
+        }));
+      }
+      document.getElementById('report-range').addEventListener('change', renderReports);
+      document.getElementById('report-custom-date').addEventListener('change', renderReports);
+
+      const openModal = id => document.getElementById(id).classList.remove('hidden');
+      const closeModal = id => document.getElementById(id).classList.add('hidden');
+      document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
+      document.querySelectorAll('.modal-backdrop').forEach(m => m.addEventListener('click', e => { if (e.target === m) closeModal(m.id); }));
+
+      function openPackageModal(pkg) {
+        document.getElementById('modal-pkg-title').textContent = pkg ? 'Package Edit Karein' : 'Naya Package Add Karein';
+        document.getElementById('pkg-edit-id').value = pkg ? pkg.id : '';
+        document.getElementById('pkg-network').value = pkg ? pkg.network : ui.network;
+        document.getElementById('pkg-category').value = pkg ? pkg.category : 'All-in-One';
+        document.getElementById('pkg-name').value = pkg ? pkg.name : '';
+        document.getElementById('pkg-price').value = pkg ? pkg.price : '';
+        document.getElementById('pkg-profit').value = pkg ? (pkg.profit || 0) : '';
+        document.getElementById('pkg-validity').value = pkg ? pkg.validity : 'Monthly';
+        document.getElementById('pkg-desc').value = pkg ? (pkg.desc || '') : '';
+        openModal('modal-pkg');
+      }
+      document.getElementById('btn-open-pkg-modal').addEventListener('click', () => openPackageModal(null));
+      document.getElementById('btn-quick-add-pkg').addEventListener('click', () => openPackageModal(null));
+      document.getElementById('pkg-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const editId = document.getElementById('pkg-edit-id').value;
+        const payload = { id: editId || ('pkg_' + Date.now()), network: document.getElementById('pkg-network').value, category: document.getElementById('pkg-category').value, name: document.getElementById('pkg-name').value.trim(), price: Math.round(Number(document.getElementById('pkg-price').value) || 0), profit: Math.round(Number(document.getElementById('pkg-profit').value) || 0), validity: document.getElementById('pkg-validity').value, desc: document.getElementById('pkg-desc').value.trim() };
+        if (editId) { const i = state.packages.findIndex(p => p.id === editId); if (i >= 0) state.packages[i] = payload; } else state.packages.unshift(payload);
+        saveState(); closeModal('modal-pkg'); renderPackagesManager();
+        if (ui.service === 'package' && ui.network === payload.network) renderEntryPackageSelect(payload.id);
+        showToast(editId ? 'Package update ho gaya!' : 'Package save ho gaya!', false);
+      });
+
+      function openEditEntryModal(entry) {
+        document.getElementById('edit-entry-id').value = entry.id;
+        document.getElementById('edit-entry-serial').textContent = '#' + entry.serial;
+        document.getElementById('edit-phone').value = entry.phone;
+        document.getElementById('edit-customer').value = entry.customer || '';
+        document.getElementById('edit-title').value = entry.title;
+        document.getElementById('edit-amount').value = entry.amount;
+        document.getElementById('edit-profit').value = entry.profit || 0;
+        document.getElementById('edit-status').value = entry.status;
+        document.getElementById('edit-tid').value = entry.tid || '';
+        document.getElementById('edit-note').value = entry.note || '';
+        openModal('modal-edit-entry');
+      }
+      document.getElementById('edit-entry-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const entry = state.entries.find(x => x.id === document.getElementById('edit-entry-id').value); if (!entry) return;
+        entry.phone = document.getElementById('edit-phone').value.trim(); entry.customer = document.getElementById('edit-customer').value.trim();
+        entry.title = document.getElementById('edit-title').value.trim(); entry.amount = Math.round(Number(document.getElementById('edit-amount').value) || 0);
+        entry.profit = Math.round(Number(document.getElementById('edit-profit').value) || 0); entry.status = document.getElementById('edit-status').value;
+        entry.tid = document.getElementById('edit-tid').value.trim(); entry.note = document.getElementById('edit-note').value.trim();
+        saveState(); closeModal('modal-edit-entry'); renderAll(); showToast(`#${entry.serial} update ho gayi!`, false);
+      });
+
+      function openReceiptModal(entry) {
+        document.getElementById('receipt-text').textContent = [
+          `*${state.settings.shopName}*`, `Receipt #${entry.serial}`, `Date: ${formatDisplayDate(entry.date)} (${formatTime12(entry.createdAt)})`,
+          `-------------------------`, `Service: ${entry.service === 'package' ? 'Package (' + entry.category + ')' : entry.service === 'easyload' ? 'Easyload' : entry.category}`,
+          `Network: ${entry.network}`, `Details: ${entry.title}`, `Number: ${entry.phone}`,
+          entry.customer ? `Customer: ${entry.customer}` : null, entry.tid ? `TID: ${entry.tid}` : null,
+          `Amount: ${formatPKR(entry.amount)}`, `Status: ${entry.status === 'Udhar' ? 'UDHAR (Pending)' : entry.status}`,
+          `-------------------------`, `Shukriya!`
+        ].filter(Boolean).join('\n');
+        openModal('modal-receipt');
+      }
+      document.getElementById('btn-copy-receipt').addEventListener('click', () => {
+        const txt = document.getElementById('receipt-text').textContent;
+        if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => showToast('Raseed copy ho gayi!', false));
+        else showToast('Copy button support nahi hai — select kar ke copy karein.', false);
+      });
+
+      document.getElementById('btn-open-settings').addEventListener('click', () => {
+        document.getElementById('set-shop-name').value = state.settings.shopName || 'Asaan Mobile Shop';
+        document.getElementById('set-load-pct').value = state.settings.easyloadPct;
+        document.getElementById('set-cash-fee').value = state.settings.cashFeePer1000;
+        openModal('modal-settings');
+      });
+      document.getElementById('settings-form').addEventListener('submit', e => {
+        e.preventDefault();
+        state.settings.shopName = document.getElementById('set-shop-name').value.trim() || 'Asaan Mobile Shop';
+        state.settings.easyloadPct = Math.max(0, Number(document.getElementById('set-load-pct').value) || 0);
+        state.settings.cashFeePer1000 = Math.max(0, Number(document.getElementById('set-cash-fee').value) || 0);
+        saveState(); closeModal('modal-settings'); renderKPIs(); showToast('Settings save ho gayi!', false);
+      });
+
+      function dl(name, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const u = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = u; a.download = name;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(u);
+      }
+      function exportCSV() {
+        const h = ['Serial', 'Date', 'Time', 'Service', 'Network', 'Category', 'Details', 'Phone', 'Customer', 'Amount_PKR', 'Profit_PKR', 'Status', 'TID', 'Note'];
+        const rows = state.entries.slice().sort((a, b) => a.serial - b.serial).map(e => [e.serial, e.date, formatTime12(e.createdAt), e.service, e.network, e.category, e.title, e.phone, e.customer || '', e.amount, e.profit || 0, e.status, e.tid || '', e.note || ''].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+        dl(`shop-hisab-${getTodayStr()}.csv`, [h.join(','), ...rows].join('\n'), 'text/csv;charset=utf-8;');
+        showToast('CSV export ho gaya!', false);
+      }
+      document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
+      document.getElementById('btn-report-csv').addEventListener('click', exportCSV);
+      document.getElementById('btn-backup-json').addEventListener('click', () => { dl(`asaan-shop-backup-${getTodayStr()}.json`, JSON.stringify(state, null, 2), 'application/json'); showToast('Backup download ho gaya!', false); });
+      document.getElementById('input-restore-json').addEventListener('change', function () {
+        const f = this.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try { const p = JSON.parse(r.result); if (!Array.isArray(p.entries) || !Array.isArray(p.packages)) throw 0; state = p; saveState(); renderAll(); showToast('Backup restore ho gaya!', false); }
+          catch { showToast('Galat backup file!', false); }
+        };
+        r.readAsText(f); this.value = '';
+      });
+      document.getElementById('btn-clear-sample').addEventListener('click', () => {
+        state.entries = state.entries.filter(e => !e.sample); state.hasSample = false;
+        state.nextSerial = (state.entries.reduce((m, e) => Math.max(m, e.serial || 0), 100)) + 1;
+        saveState(); renderAll(); showToast('Sample data saaf ho gaya!', false);
+      });
+      document.getElementById('btn-load-sample').addEventListener('click', () => {
+        state.entries = state.entries.filter(e => !e.sample).concat(createSampleEntries());
+        state.hasSample = true; state.nextSerial = Math.max(state.nextSerial, 109);
+        saveState(); renderAll(); showToast('Sample entries load ho gayi!', false);
+      });
+      document.getElementById('btn-clear-all').addEventListener('click', () => {
+        if (!confirm('Tamam entries clear karna chahte hain?')) return;
+        ui.undoSnapshot = { entries: state.entries.slice(), nextSerial: state.nextSerial };
+        state.entries = []; state.hasSample = false; state.nextSerial = 101;
+        saveState(); renderAll(); showToast('Tamam entries clear ho gayi.', true);
+      });
+
+      function renderAll() {
+        renderKPIs(); updateEntryFormUI(); renderRecentEntries();
+        if (ui.activeTab === 'history') renderHistory();
+        if (ui.activeTab === 'packages') renderPackagesManager();
+        if (ui.activeTab === 'reports') renderReports();
+      }
+      switchTab('entry'); renderAll();
+
+      // PWA offline service worker + native Install App prompt + live diagnostics
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const installBtn = document.getElementById('btn-install-app');
+      const retryInstallBtn = document.getElementById('btn-retry-install');
+      if (isStandalone) {
+        installBtn.classList.add('hidden');
+      }
+
+      let swRegStatus = 'Not checked';
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js', { scope: './' })
+            .then(() => { swRegStatus = 'OK'; })
+            .catch((err) => { swRegStatus = 'Fail: ' + (err && err.message ? err.message : 'error'); });
+        });
+      } else {
+        swRegStatus = 'HTTPS link zaroori hai';
+      }
+
+      let deferredInstallPrompt = null;
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (!isStandalone) {
+          installBtn.classList.remove('hidden');
+          installBtn.textContent = '📲 Install App';
+          retryInstallBtn.classList.remove('hidden');
+        }
+      });
+
+      async function triggerNativeInstall() {
+        if (!deferredInstallPrompt) return false;
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          showToast('App mobile par install ho rahi hai!', false);
+          closeModal('modal-install');
+        }
+        deferredInstallPrompt = null;
+        retryInstallBtn.classList.add('hidden');
+        return true;
+      }
+
+      async function runPwaDiagnostics() {
+        const box = document.getElementById('pwa-diag-box');
+        box.textContent = 'Status check ho raha hai...';
+        const checks = [];
+        const isSecure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+        checks.push(`${isSecure ? '✅' : '❌'} Secure URL (HTTPS): <strong>${esc(location.protocol)}//${esc(location.host || 'local file')}</strong>`);
+
+        let manifestOk = false;
+        try {
+          const r = await fetch('./manifest.json', { cache: 'no-store' });
+          if (r.ok) {
+            const j = await r.json();
+            manifestOk = !!(j && (j.name || j.short_name) && j.start_url && Array.isArray(j.icons) && j.icons.length >= 2);
+            checks.push(`${manifestOk ? '✅' : '❌'} manifest.json: ${manifestOk ? 'OK (' + esc(j.short_name || j.name) + ')' : 'Incomplete'}`);
+          } else {
+            checks.push(`❌ manifest.json: Error ${r.status} (Netlify par sari files ek sath upload karein)`);
+          }
+        } catch (e) {
+          checks.push('❌ manifest.json: Load nahi hua (https link par kholein)');
+        }
+
+        for (const ic of ['icon-192.png', 'icon-512.png']) {
+          try {
+            const r = await fetch('./' + ic, { cache: 'no-store' });
+            checks.push(`${r.ok ? '✅' : '❌'} ${ic}: ${r.ok ? 'OK' : 'Missing (' + r.status + ')'}`);
+          } catch (e) {
+            checks.push(`❌ ${ic}: Load nahi hua`);
+          }
+        }
+
+        if ('serviceWorker' in navigator && isSecure) {
+          try {
+            const reg = await navigator.serviceWorker.getRegistration('./');
+            checks.push(`${reg ? '✅' : '⚠️'} Offline Worker (sw.js): ${reg ? 'Active' : esc(swRegStatus)}`);
+          } catch (e) {
+            checks.push(`⚠️ Offline Worker (sw.js): ${esc(swRegStatus)}`);
+          }
+        } else {
+          checks.push(`❌ Offline Worker (sw.js): ${esc(swRegStatus)}`);
+        }
+
+        checks.push(`${deferredInstallPrompt ? '✅' : 'ℹ️'} Install Prompt: ${deferredInstallPrompt ? 'Ready!' : 'Abhi trigger nahi hua (Chrome menu use karein ya page refresh karein)'}`);
+        box.innerHTML = checks.join('<br>');
+      }
+
+      installBtn.addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+          await triggerNativeInstall();
+        } else {
+          openModal('modal-install');
+          await runPwaDiagnostics();
+        }
+      });
+      retryInstallBtn.addEventListener('click', triggerNativeInstall);
+
+      window.addEventListener('appinstalled', () => {
+        installBtn.classList.add('hidden');
+        retryInstallBtn.classList.add('hidden');
+        deferredInstallPrompt = null;
+        closeModal('modal-install');
+        showToast('Shop Hisab home screen par install ho gayi!', false);
+      });
+    })();
+  </script>
+</body>
+</html>
